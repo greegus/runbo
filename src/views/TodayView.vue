@@ -11,15 +11,9 @@ import ComebackCard from '@/components/today/ComebackCard.vue'
 import ReplacePicker from '@/components/today/ReplacePicker.vue'
 import TodayCard from '@/components/today/TodayCard.vue'
 import type { Diagnostic } from '@/liftoscript/diagnostics'
+import { strengthHeadline } from '@/session/strengthHeadline'
 import { buildStrengthPlan, draftFromPlan } from '@/session/strengthSession'
-import {
-  buildToday,
-  comebackPatch,
-  replacedOutcome,
-  strengthHeadline,
-  swappedOutcome,
-  type TodayOverride,
-} from '@/session/today'
+import { buildToday, comebackPatch, replacedOutcome, swappedOutcome, type TodayOverride } from '@/session/today'
 import { useBodyweightStore } from '@/stores/bodyweight'
 import { useProfileStore } from '@/stores/profile'
 import { type SessionDraft, useSessionsStore } from '@/stores/sessions'
@@ -410,7 +404,8 @@ async function onBodyweight(payload: { date: string; weight: number }): Promise<
         :options="model.replacements"
         :swap="model.swap"
         :zones="profileStore.profile?.cardioTrack.zones"
-        :sauna="model.saunaClaimed === null"
+        :profile="profileStore.profile"
+        :sauna="model.saunaClaimed === null && !model.saunaSuggested"
         :busy="busy"
         @pick="onReplace($event)"
         @swap="onSwap()"

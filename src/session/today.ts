@@ -8,22 +8,16 @@
  * for any day in a test.
  */
 
-import { exerciseKey, prescribe } from '@/liftoscript/evaluator'
-import { parseProgram } from '@/liftoscript/parser'
-import { format } from '@/liftoscript/weight'
 import { coerceProfileForPreview } from '@/onboarding/previewProfile'
+import { strengthHeadline } from '@/session/strengthHeadline'
 import { weekGridFromPlans } from '@/session/weekGrid'
 import { applyComeback, type ComebackProposal } from '@/training/comeback'
 import { type ReplacementOption, replacementOptions, replaceToday, swapToday } from '@/training/composer'
-import { evalContextFromSettings } from '@/training/plates'
 import { isSauna, trainingSessions } from '@/training/sauna'
 import { planWeek, resolveToday, type TodayResolution, type WeekPlan } from '@/training/schedule'
 import { currentStreak, weeklyRollup, type WeeklyRollup } from '@/training/stats'
-import type { ExerciseState, PlannedItem, Profile, Session } from '@/types'
+import type { PlannedItem, Profile, Session } from '@/types'
 import { startOfWeekMonday } from '@/utils/date'
-
-/** How many lifts of the day the headline names before it gets unreadable at arm's length. */
-const HEADLINE_LIFTS = 2
 
 export interface TodayModel {
   todayIso: string
@@ -166,60 +160,6 @@ export function replacedOutcome(model: TodayModel, option: ReplacementOption): T
 
 export function swappedItem(model: TodayModel): PlannedItem | null {
   return swappedOutcome(model).item
-}
-
-/**
- * What the day will ask of the athlete, e.g. `'Squat 100 kg - Bench Press 70 kg'`.
- *
- * Only the first two lines: the point is "is this the heavy day and how heavy",
- * read at a glance on the home screen, not a full session preview.
- *
- * `null` when the program text does not parse or has no such day — the card
- * then simply shows the program day, and the session screen is the place that
- * refuses to start on a broken program.
- */
-export function strengthHeadline(profile: Profile, programDay: string): string | null {
-  const { program, diagnostics } = parseProgram(profile.strengthTrack.programText)
-  if (diagnostics.length > 0) return null
-
-  let week = 0
-  let day = 0
-
-  for (const [weekIndex, programWeek] of program.weeks.entries()) {
-    const dayIndex = programWeek.days.findIndex((entry) => entry.name === programDay)
-    if (dayIndex >= 0) {
-      week = weekIndex + 1
-      day = dayIndex + 1
-      break
-    }
-  }
-
-  if (week === 0) return null
-
-  // The slot matters: the same lift can sit on several days, and `prescribe`
-  // resolves the line at `ctx.week`/`ctx.day` first.
-  const ctx = evalContextFromSettings(profile.settings, { week, day })
-  const lines = program.weeks[week - 1].days[day - 1].exercises.slice(0, HEADLINE_LIFTS)
-  if (lines.length === 0) return null
-
-  const parts = lines.map((line) => {
-    const key = exerciseKey(line)
-    const state: ExerciseState = profile.strengthTrack.programState[key] ?? {
-      weights: [],
-      setVariationIndex: 1,
-      state: {},
-      askWeight: true,
-    }
-    const { sets } = prescribe(program, key, state, ctx)
-    const weight = sets[0]?.weight
-
-    // DECISION: a lift whose weight is not known yet (`askWeight`, or a program
-    // that resolved nothing) is named without a number rather than shown as
-    // "0 kg" — the session screen is where the athlete is asked for it.
-    return weight && weight.value > 0 ? `${line.name} ${format(weight)}` : line.name
-  })
-
-  return parts.join(' - ')
 }
 
 /**

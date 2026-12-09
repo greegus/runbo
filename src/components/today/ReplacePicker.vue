@@ -2,8 +2,9 @@
 import { computed, ref } from 'vue'
 import { Icon } from 'vuiii'
 
+import { strengthHeadline } from '@/session/strengthHeadline'
 import type { ReplacementOption } from '@/training/composer'
-import { describePrescription, MODALITY_LABELS } from '@/training/zones'
+import { describeTargets, prescriptionTitle } from '@/training/zones'
 import type { PlannedItem, Profile } from '@/types'
 import { WEEKDAY_LABELS, weekdayIndexMondayFirst } from '@/utils/date'
 
@@ -24,11 +25,13 @@ const props = withDefaults(
     /** Today on the other track — offered only when no option already holds it. */
     swap?: PlannedItem | null
     zones?: Profile['cardioTrack']['zones']
-    /** Offer to claim a sauna today. Off once today already has one. */
+    /** Names a strength day's lifts and weights under its title; without it the title stands alone. */
+    profile?: Profile | null
+    /** Offer to claim a sauna today. Off once today already has one, or while the card above already suggests it. */
     sauna?: boolean
     busy?: boolean
   }>(),
-  { swap: null, zones: undefined, sauna: false, busy: false },
+  { swap: null, zones: undefined, profile: null, sauna: false, busy: false },
 )
 
 const emit = defineEmits<{
@@ -39,44 +42,60 @@ const emit = defineEmits<{
 
 const open = ref(false)
 
-function describeItem(item: PlannedItem) {
+interface Row {
+  icon: string
+  title: string
+  detail: string | null
+  /** What the pick costs, in a sentence; `null` when the badge says it all. */
+  origin: string | null
+  /** A word in the corner, as the week strip marks the same day. */
+  badge: string | null
+  key: string
+  choose: () => void
+}
+
+/** Title and the line under it, phrased as the Today card and the week strip phrase them. */
+function describeItem(item: PlannedItem): Pick<Row, 'icon' | 'title' | 'detail'> {
+  if (item.kind === 'strength') {
+    return {
+      icon: 'dumbbell',
+      title: `Strength · ${item.programDay}`,
+      detail: props.profile ? strengthHeadline(props.profile, item.programDay) : null,
+    }
+  }
+
   return {
-    icon: item.kind === 'strength' ? 'dumbbell' : item.prescription.modality,
-    title:
-      item.kind === 'strength'
-        ? `Strength · ${item.programDay}`
-        : `${MODALITY_LABELS[item.prescription.modality]} · ${item.prescription.kind}`,
-    detail: item.kind === 'cardio' ? describePrescription(item.prescription, props.zones) : null,
+    icon: item.prescription.modality,
+    title: prescriptionTitle(item.prescription),
+    detail: describeTargets(item.prescription, props.zones),
   }
 }
 
 const rows = computed(() => {
-  const picks = props.options.map((option) => ({
+  // Where it comes from is what tells the athlete what the pick costs. Work
+  // the week still owes needs no sentence: the badge says it, as the week
+  // strip does on the day it was missed.
+  const rows: Row[] = props.options.map((option) => ({
     ...describeItem(option.item),
     key: `${option.from}-${JSON.stringify(option.item)}`,
-    // Where it comes from is what tells the athlete what the pick costs.
-    origin:
-      option.from !== null
-        ? `Moves here from ${WEEKDAY_LABELS[weekdayIndexMondayFirst(option.from)]}`
-        : option.item.kind === 'cardio'
-          ? 'Missed earlier this week'
-          : 'Still owed this week',
+    origin: option.from !== null ? `Moves here from ${WEEKDAY_LABELS[weekdayIndexMondayFirst(option.from)]}` : null,
+    badge: option.from === null ? 'missed' : null,
     choose: () => emit('pick', option),
   }))
-
-  const rows = [...picks]
 
   if (props.swap) {
     rows.push({
       ...describeItem(props.swap),
       key: 'swap',
       origin: "Swaps tracks — today's session moves later in the week",
+      badge: null,
       choose: () => emit('swap'),
     })
   }
 
-  // Always on offer, every day: a sauna is not training, so it replaces
-  // nothing — today's plan stays exactly as it is, and the claim sits beside it.
+  // On offer every day the card above is not already suggesting it: a sauna is
+  // not training, so it replaces nothing — today's plan stays exactly as it is,
+  // and the claim sits beside it.
   if (props.sauna) {
     rows.push({
       icon: 'sauna',
@@ -84,6 +103,7 @@ const rows = computed(() => {
       detail: null,
       key: 'sauna',
       origin: "Claim it for today — in addition, today's plan stays",
+      badge: null,
       choose: () => emit('sauna'),
     })
   }
@@ -91,7 +111,7 @@ const rows = computed(() => {
   return rows
 })
 
-function choose(row: { choose: () => void }): void {
+function choose(row: Row): void {
   if (props.busy) return
   open.value = false
   row.choose()
@@ -117,12 +137,7 @@ function choose(row: { choose: () => void }): void {
     </button>
 
     <!-- Stays mounted so the height can animate; `inert` keeps the closed list out of reach. -->
-    <div
-      id="replace-picker-list"
-      class="collapse-panel"
-      :class="{ 'collapse-panel--open': open }"
-      :inert="!open"
-    >
+    <div id="replace-picker-list" class="collapse-panel" :class="{ 'collapse-panel--open': open }" :inert="!open">
       <div class="flex min-h-0 flex-col gap-2 overflow-hidden px-2">
         <p class="px-1 text-sm text-ink-500">
           Pick a workout from later this week, or one the week still owes. A later one moves to today — it is not added
@@ -141,8 +156,13 @@ function choose(row: { choose: () => void }): void {
               <span class="flex min-w-0 flex-col">
                 <span class="text-base font-semibold text-ink-900">{{ row.title }}</span>
                 <span v-if="row.detail" class="text-sm tabular-nums text-ink-700">{{ row.detail }}</span>
-                <span class="text-sm text-ink-500">{{ row.origin }}</span>
+                <span v-if="row.origin" class="text-sm text-ink-500">{{ row.origin }}</span>
               </span>
+              <span
+                v-if="row.badge"
+                class="mt-0.5 ml-auto shrink-0 rounded-full bg-ink-100 px-2 py-0.5 text-xs font-medium text-ink-600"
+                >{{ row.badge }}</span
+              >
             </button>
           </li>
         </ul>

@@ -2,7 +2,8 @@ import type { ComebackProposal } from '@/training/comeback'
 import { GZCLP_PROGRAM_SOURCE, initialProgramState } from '@/training/gzclp'
 import type { Profile, Session } from '@/types'
 
-import { buildToday, comebackPatch, replacedOutcome, strengthHeadline, swappedOutcome } from '../today'
+import { strengthHeadline } from '../strengthHeadline'
+import { buildToday, comebackPatch, replacedOutcome, swappedOutcome } from '../today'
 
 const MON = '2026-08-24'
 const TUE = '2026-08-25'

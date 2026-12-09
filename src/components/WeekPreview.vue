@@ -5,7 +5,6 @@ import { Icon } from 'vuiii'
 
 import Notice from '@/components/Notice.vue'
 import { buildWeekGrid, type WeekGridDay } from '@/session/weekGrid'
-import { MODALITY_LABELS } from '@/training/zones'
 import type { Profile, Session } from '@/types'
 
 const props = withDefaults(
@@ -39,6 +38,30 @@ const model = computed(() =>
   }),
 )
 
+/** `null` on a rest day: nothing to train, so nothing to draw. */
+function iconFor(day: WeekGridDay): string | null {
+  if (day.kind === 'strength') return 'dumbbell'
+  if (day.kind === 'cardio') return day.modality ?? 'run'
+
+  return null
+}
+
+/**
+ * Everything under the title as one string, clamped to two lines, so every
+ * row is the same height: the day's content first, then what was logged, then
+ * a sauna claimed on a training day — a note beside the plan, which it leaves
+ * untouched.
+ */
+function secondLineOf(day: WeekGridDay): string | null {
+  const parts = [
+    day.subtitle,
+    props.showStatus ? day.detail : null,
+    day.kind && day.sauna === 'claimed' ? 'Sauna claimed' : null,
+  ].filter((part): part is string => !!part)
+
+  return parts.length > 0 ? parts.join(' · ') : null
+}
+
 /** A row links out only when it has a session to link to — a rest day is inert. */
 function linkFor(day: WeekGridDay): RouteLocationRaw | null {
   if (!props.linkSessions || !day.sessionId || day.kind === null) return null
@@ -57,6 +80,8 @@ const rows = computed(() =>
   model.value.days.map((day) => ({
     ...day,
     to: linkFor(day),
+    icon: iconFor(day),
+    secondLine: secondLineOf(day),
     showDone: day.status === 'done' || (day.status === 'rest' && day.sauna === 'claimed'),
   })),
 )
@@ -80,7 +105,7 @@ const rows = computed(() =>
         <component
           :is="day.to ? 'router-link' : 'div'"
           :to="day.to ?? undefined"
-          class="flex min-h-[56px] items-center gap-3 px-3 py-2"
+          class="flex h-[76px] items-center gap-3 px-3"
           :class="[
             day.isToday ? 'bg-accent-50' : '',
             day.to ? 'focus-visible:outline-2 focus-visible:outline-accent-600' : '',
@@ -97,38 +122,27 @@ const rows = computed(() =>
             <span class="sr-only">{{ day.human }}{{ day.isToday ? ' (today)' : '' }}</span>
           </time>
 
-          <span v-if="day.kind" class="flex min-w-0 flex-col text-sm text-ink-900">
-            <span v-if="day.kind === 'strength'" class="flex min-w-0 items-center gap-2">
-              <Icon name="dumbbell" class="shrink-0 text-accent-600" aria-hidden="true" />
-              <span class="font-medium">{{ day.title }}</span>
+          <!-- One shape for every day: icon, title, and one line under it — a
+               lift's weights, a run's targets, a rest day's sauna. The icon is
+               centred on the row, not on the title. A rest day draws none but
+               keeps its slot, so every title starts in one column. A cardio day
+               logged with no prescription has no sport on record and keeps the
+               runner. -->
+          <Icon
+            v-if="day.icon"
+            :name="day.icon"
+            class="shrink-0 text-accent-600 [--vuiii-icon-size:1.5rem]"
+            aria-hidden="true"
+          />
+          <span v-else class="w-6 shrink-0" aria-hidden="true" />
+          <span class="flex min-w-0 flex-col">
+            <span class="truncate text-sm font-medium" :class="day.kind ? 'text-ink-900' : 'text-ink-500'">
+              {{ day.title }}
             </span>
-            <span v-else class="flex min-w-0 items-center gap-2">
-              <!-- The sport is named by its icon only: the title does not say
-                   it, and a ride's km/h next to a runner read as a run with
-                   the wrong pace unit. A cardio day logged with no
-                   prescription has no sport on record, and keeps the runner. -->
-              <Icon :name="day.modality ?? 'run'" class="shrink-0 text-accent-600" aria-hidden="true" />
-              <span>
-                <span v-if="day.modality" class="sr-only">{{ MODALITY_LABELS[day.modality] }}: </span>
-                {{ day.title }}
-              </span>
-            </span>
-            <span v-if="props.showStatus && day.detail" class="pl-7 text-xs text-ink-500">{{ day.detail }}</span>
-            <!-- A sauna claimed on a training day is a note under it; the plan
-                 and its status above are untouched. -->
-            <span v-if="day.sauna === 'claimed'" class="flex items-center gap-1 pl-7 text-xs text-ink-500">
-              <Icon name="sauna" class="shrink-0 text-accent-600 [--vuiii-icon-size:0.875rem]" aria-hidden="true" />
-              Sauna claimed
-            </span>
+            <span v-if="day.secondLine" class="line-clamp-2 text-xs text-ink-500 tabular-nums">{{
+              day.secondLine
+            }}</span>
           </span>
-
-          <!-- A sauna day is still a rest day: the word stays, the sauna rides
-               beside it — claimed, or the week's one suggestion. -->
-          <span v-else-if="day.sauna" class="flex min-w-0 items-center gap-2 text-sm text-ink-500">
-            <Icon name="sauna" class="shrink-0 text-accent-600" aria-hidden="true" />
-            <span>{{ day.sauna === 'claimed' ? 'Rest · sauna claimed' : 'Rest · sauna suggested' }}</span>
-          </span>
-          <span v-else class="text-sm text-ink-500">Rest</span>
 
           <!-- Status is a word and a shape, never colour alone: the app is used
                in a bright gym at arm's length, and "done" must survive that. -->
@@ -136,7 +150,10 @@ const rows = computed(() =>
             <Icon name="check" class="text-success-600" aria-hidden="true" />
             <span class="sr-only">done</span>
           </span>
-          <span v-else-if="props.showStatus && day.status === 'missed'" class="ml-auto shrink-0 text-xs text-ink-500">
+          <span
+            v-else-if="props.showStatus && day.status === 'missed'"
+            class="ml-auto shrink-0 rounded-full bg-ink-100 px-2 py-0.5 text-xs font-medium text-ink-600"
+          >
             missed
           </span>
           <span v-else-if="day.to" class="ml-auto flex shrink-0 items-center">

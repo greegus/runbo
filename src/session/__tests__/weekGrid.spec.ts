@@ -1,6 +1,7 @@
 import { GZCLP_PROGRAM_SOURCE, initialProgramState } from '@/training/gzclp'
 import type { Profile, Session } from '@/types'
 
+import { strengthHeadline } from '../strengthHeadline'
 import { buildToday } from '../today'
 import { buildWeekGrid, liveWeekWindow, stepWeek, weekOffsetLabel, weekRangeLabel } from '../weekGrid'
 
@@ -118,6 +119,8 @@ describe('buildWeekGrid', () => {
     expect(monday.sessionId).toBe('s-2026-08-24')
     expect(monday.kind).toBe('strength')
     expect(monday.detail).toBe('1 set logged')
+    // What was lifted, not what the program asks for now.
+    expect(monday.subtitle).toBe('Squat 100 kg')
   })
 
   it('marks an unplanned session on a rest day as done, taking the kind from the session', () => {
@@ -175,7 +178,7 @@ describe('buildWeekGrid', () => {
       } else {
         const planned = today.plan.week.days[index].planned
         expect(day.kind).toBe(planned?.kind ?? null)
-        if (planned?.kind === 'strength') expect(day.title).toBe(`Strength ${planned.programDay}`)
+        if (planned?.kind === 'strength') expect(day.title).toBe(`Strength · ${planned.programDay}`)
       }
     }
 
@@ -189,7 +192,7 @@ describe('buildWeekGrid', () => {
     const stitched = buildWeekGrid(profile(), [], THU, THU, { fromDate: THU })
     const nextAhead = stitched.days.find((day) => day.date >= THU && day.kind === 'strength')
 
-    expect(nextAhead?.title).toBe('Strength A1')
+    expect(nextAhead?.title).toBe('Strength · A1')
   })
 
   it('names no program day on a missed lift, which is only a guess from the current cursor', () => {
@@ -197,7 +200,31 @@ describe('buildWeekGrid', () => {
     const missed = model.days.filter((day) => day.status === 'missed' && day.kind === 'strength')
 
     expect(missed.length).toBeGreaterThan(0)
-    expect(missed.every((day) => day.title === 'Strength')).toBe(true)
+    expect(missed.every((day) => day.title === 'Strength' && day.subtitle === null)).toBe(true)
+  })
+
+  it('puts the lifts and weights under a planned strength day, as the Today card does', () => {
+    const model = buildWeekGrid(profile(), [], MON, MON)
+    const strength = model.days.filter((day) => day.kind === 'strength')
+
+    expect(strength.length).toBeGreaterThan(0)
+    for (const day of strength) {
+      const programDay = day.title.replace('Strength · ', '')
+      expect(day.subtitle).toBe(strengthHeadline(profile(), programDay))
+      expect(day.subtitle).toMatch(/kg/)
+    }
+  })
+
+  it('puts the targets under a cardio day and the sauna under a rest day', () => {
+    const model = buildWeekGrid(saunaProfile(), [], MON, MON)
+    const cardio = model.days.find((day) => day.kind === 'cardio')
+    const sauna = model.days.find((day) => day.sauna === 'suggested')
+
+    expect(cardio?.subtitle).toBeTruthy()
+    expect(cardio?.title).not.toContain(cardio?.subtitle ?? '')
+    expect(sauna?.title).toBe('Rest')
+    expect(sauna?.subtitle).toBe('Sauna suggested')
+    expect(model.days.filter((day) => day.kind === null && day.sauna === null).every((day) => !day.subtitle)).toBe(true)
   })
 
   /** The athlete opted in to the rest-day suggestion; absent is off. */
@@ -265,7 +292,7 @@ describe('buildWeekGrid', () => {
     expect(answers).toContain(true)
   })
 
-  it('phrases a cardio day exactly once, through describePrescription', () => {
+  it('phrases a cardio day as the Today card does, title and targets', () => {
     const model = buildWeekGrid(profile(), [], WED, WED)
     const cardio = model.days.find((day) => day.kind === 'cardio')
 

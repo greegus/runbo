@@ -13,6 +13,7 @@ import TierBlock from '@/components/strength/TierBlock.vue'
 import { deleteSession, loadSession, saveSession } from '@/services/sessionsService'
 import type { LiftProjection } from '@/session/projection'
 import { loggedCount } from '@/session/setCycle'
+import { strengthHeadline } from '@/session/strengthHeadline'
 import {
   applyLoggedSets,
   applyWorkingWeight,
@@ -21,7 +22,6 @@ import {
   loggedSetsFromSession,
   projectPlannedExercise,
 } from '@/session/strengthSession'
-import { strengthHeadline } from '@/session/today'
 import type { LoggedSet } from '@/session/types'
 import { useProfileStore } from '@/stores/profile'
 import { useSessionsStore } from '@/stores/sessions'

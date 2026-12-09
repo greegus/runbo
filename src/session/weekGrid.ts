@@ -13,9 +13,10 @@
  */
 
 import { coerceProfileForPreview } from '@/onboarding/previewProfile'
+import { loggedHeadline, strengthHeadline } from '@/session/strengthHeadline'
 import { isSauna, saunaDate } from '@/training/sauna'
 import { planWeek, type WeekPlan } from '@/training/schedule'
-import { describePrescription } from '@/training/zones'
+import { describeTargets, prescriptionTitle } from '@/training/zones'
 import type { Modality, PlannedItem, Profile, Session, TrainingKind } from '@/types'
 import {
   addDays,
@@ -42,6 +43,12 @@ export interface WeekGridDay {
    */
   modality: Modality | null
   title: string
+  /**
+   * The line under the title, as the Today card has it: a strength day's lifts
+   * and weights, a cardio day's targets, a rest day's sauna. `null` when there
+   * is nothing certain to say — a missed lift names no program day.
+   */
+  subtitle: string | null
   /** What was logged, when something was; `null` for a day that only holds a plan. */
   detail: string | null
   status: DayStatus
@@ -125,19 +132,43 @@ export function stepWeek(weekStart: string, delta: number, window: WeekWindow): 
   return next
 }
 
-function titleOf(planned: PlannedItem | null, session: Session | null, profile: Profile): string {
-  if (planned?.kind === 'strength') return `Strength ${planned.programDay}`
-  // One phrasing of a cardio prescription in the whole app: this one.
-  if (planned?.kind === 'cardio') return describePrescription(planned.prescription, profile.cardioTrack.zones)
+/** Title and the line under it, phrased as the Today card phrases the same day. */
+function linesOf(
+  planned: PlannedItem | null,
+  session: Session | null,
+  profile: Profile,
+): { title: string; subtitle: string | null } {
+  // What was logged outranks the plan: the program has moved on since, and
+  // its current weights are not what was lifted that day.
+  if (planned?.kind === 'strength') {
+    const subtitle = session ? loggedHeadline(session) : strengthHeadline(profile, planned.programDay)
+    return { title: `Strength · ${planned.programDay}`, subtitle }
+  }
+  if (planned?.kind === 'cardio') {
+    return {
+      title: prescriptionTitle(planned.prescription),
+      subtitle: describeTargets(planned.prescription, profile.cardioTrack.zones),
+    }
+  }
 
   // Nothing planned but something logged: an unplanned session the athlete
   // chose to do. It is still their week, so name it from what they did.
-  if (session?.kind === 'strength') return session.programDay ? `Strength ${session.programDay}` : 'Strength session'
+  if (session?.kind === 'strength') {
+    return {
+      title: session.programDay ? `Strength · ${session.programDay}` : 'Strength session',
+      subtitle: loggedHeadline(session),
+    }
+  }
   if (session?.kind === 'cardio') {
-    return session.prescription ? describePrescription(session.prescription, profile.cardioTrack.zones) : 'Cardio'
+    return session.prescription
+      ? {
+          title: prescriptionTitle(session.prescription),
+          subtitle: describeTargets(session.prescription, profile.cardioTrack.zones),
+        }
+      : { title: 'Cardio', subtitle: null }
   }
 
-  return 'Rest'
+  return { title: 'Rest', subtitle: null }
 }
 
 function modalityOf(planned: PlannedItem | null, session: Session | null): Modality | null {
@@ -248,6 +279,15 @@ export function weekGridFromPlans(
     else if (day.date < todayIso) status = 'missed'
     else status = 'planned'
 
+    // A missed lift names no program day. Which one it would have been is not
+    // stored anywhere: it is recomposed from the CURRENT rotation cursor, so as
+    // soon as a later lift is logged a missed Monday's DAY 4 reads DAY 1.
+    // "Strength" is all that is known for certain — and so no lifts under it.
+    const lines =
+      status === 'missed' && planned?.kind === 'strength'
+        ? { title: 'Strength', subtitle: null }
+        : linesOf(planned, session, safeProfile)
+
     return {
       date: day.date,
       label: WEEKDAY_LABELS[weekdayIndexMondayFirst(day.date)],
@@ -255,11 +295,7 @@ export function weekGridFromPlans(
       isToday: day.date === todayIso,
       kind: session?.kind ?? planned?.kind ?? null,
       modality: modalityOf(planned, session),
-      // A missed lift names no program day. Which one it would have been is
-      // not stored anywhere: it is recomposed from the CURRENT rotation
-      // cursor, so as soon as a later lift is logged a missed Monday's DAY 4
-      // reads DAY 1. "Strength" is all that is known for certain.
-      title: status === 'missed' && planned?.kind === 'strength' ? 'Strength' : titleOf(planned, session, safeProfile),
+      ...lines,
       detail: detailOf(session),
       status,
       sessionId: session?.id ?? null,
@@ -284,6 +320,12 @@ export function weekGridFromPlans(
         )
   const suggestedDay = days.find((day) => day.date === suggested)
   if (suggestedDay) suggestedDay.sauna = 'suggested'
+
+  // On a rest day the sauna is the line under "Rest"; on a training day it
+  // stays a note of its own, under the workout.
+  for (const day of days) {
+    if (day.kind === null && day.sauna) day.subtitle = day.sauna === 'claimed' ? 'Sauna claimed' : 'Sauna suggested'
+  }
 
   return {
     weekStart: plan.week.weekStart,
