@@ -461,6 +461,12 @@ export interface PrescribedSet {
   timerSec?: number // set timer, for timed sets
   restTimerSec?: number // explicit rest from the program text; wins over defaults
   label?: string
+  /**
+   * The reps this set has to reach for the progression to add weight — read
+   * off the script's `completedReps[n] >= 25`. Absent when the script states
+   * no such literal target.
+   */
+  goalReps?: number
 }
 
 /** One generated or declared warmup set. */

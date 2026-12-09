@@ -241,6 +241,7 @@ function selectAll(event: FocusEvent): void {
           <SetRow
             :model-value="set"
             :set-number="index + 1"
+            :goal-reps="exercise.sets[index]?.goalReps ?? null"
             :plate-settings="exercise.showPlates ? settings : null"
             :disabled="needsWeight"
             :disabled-reason="index === 0 ? WEIGHT_BLOCKED : null"

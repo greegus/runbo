@@ -673,7 +673,67 @@ export function prescribe(
     }
   }
 
+  for (const goal of repGoals(exercise)) {
+    const target = goal.set === 'last' ? sets.at(-1) : sets[goal.set - 1]
+    if (target) target.goalReps = goal.reps
+  }
+
   return { sets, warmup: buildWarmup(exercise, working, ctx), diagnostics: [] }
+}
+
+interface RepGoal {
+  /** 1-based, or the last set (`completedReps[ns]`). */
+  set: number | 'last'
+  reps: number
+}
+
+/** `weights` is written somewhere in these statements. */
+function writesWeights(body: Stmt[]): boolean {
+  return body.some((stmt) => {
+    if (stmt.type === 'assign') {
+      const target = stmt.target.type === 'index' ? stmt.target.target : stmt.target
+      return target.scope === 'bare' && target.name === 'weights'
+    }
+    if (stmt.type === 'if') return stmt.branches.some((branch) => writesWeights(branch.body))
+    if (stmt.type === 'forIn') return writesWeights(stmt.body)
+    return false
+  })
+}
+
+/** `completedReps[3] >= 25` or `completedReps[ns] > 24`, read as a goal; anything else is not one. */
+function goalOf(condition: Expr): RepGoal | undefined {
+  if (condition.type !== 'binary' || (condition.op !== '>=' && condition.op !== '>')) return undefined
+  const { left, right } = condition
+  if (left.type !== 'index' || left.target.scope !== 'bare' || left.target.name !== 'completedReps') return undefined
+  if (right.type !== 'number') return undefined
+
+  const reps = condition.op === '>' ? right.value + 1 : right.value
+  if (left.index.type === 'number') return { set: left.index.value, reps }
+  if (left.index.type === 'var' && left.index.scope === 'bare' && left.index.name === 'numberOfSets') {
+    return { set: 'last', reps }
+  }
+  return undefined
+}
+
+/**
+ * The rep targets that make the progression add weight, so the session screen
+ * can say what the athlete is chasing. Only a literal threshold on one set
+ * counts — GZCLP's `completedReps >= reps` is "do the prescription", which the
+ * screen already shows.
+ */
+function repGoals(exercise: ExerciseLine): RepGoal[] {
+  const declared = exercise.sections.progress
+  if (declared?.kind !== 'custom') return []
+
+  const goals: RepGoal[] = []
+  for (const stmt of declared.script) {
+    if (stmt.type !== 'if') continue
+    for (const branch of stmt.branches) {
+      const goal = goalOf(branch.condition)
+      if (goal && writesWeights(branch.body)) goals.push(goal)
+    }
+  }
+  return goals
 }
 
 // ---------------------------------------------------------------------------

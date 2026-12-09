@@ -295,3 +295,36 @@ t3: Bent Over Row / ...t3: Lat Pulldown[1]
     expect(result.nextState.weights).toEqual([{ value: 60, unit: 'kg' }])
   })
 })
+
+describe('rep goals', () => {
+  it('marks the AMRAP set of a T3 with the reps that add weight', () => {
+    const sets = prescribe(program, 'T3:Lat Pulldown', state(40), ctx).sets
+    expect(sets.map((set) => set.goalReps)).toEqual([undefined, undefined, 25])
+  })
+
+  it('reads `completedReps[ns]` as the last set', () => {
+    const { program: custom } = parseProgram(`# Week 1
+## Day 1
+t3: Lat Pulldown / 2x15, 1x15+ / 60% / progress: custom() {~
+  if (completedReps[ns] >= 25) {
+    weights = weights[ns] + 2.5kg
+  }
+~}
+t3: Bent Over Row / ...t3: Lat Pulldown[1]
+`)
+    expect(prescribe(custom, 'T3:Lat Pulldown', state(50), ctx).sets.map((set) => set.goalReps)).toEqual([
+      undefined,
+      undefined,
+      25,
+    ])
+    // A reuse copies the sets, not the progression: no script, no goal.
+    expect(prescribe(custom, 'T3:Bent Over Row', state(50), ctx).sets.every((set) => set.goalReps === undefined)).toBe(
+      true,
+    )
+  })
+
+  it('gives GZCLP T1 no goal — `completedReps >= reps` is just the prescription', () => {
+    const sets = prescribe(program, 'T1:Squat', state(100), ctx).sets
+    expect(sets.every((set) => set.goalReps === undefined)).toBe(true)
+  })
+})

@@ -27,8 +27,10 @@ const props = withDefaults(
     plateSettings?: Profile['settings'] | null
     disabled?: boolean
     disabledReason?: string | null
+    /** The reps that make the progression add weight; `null` when it names none. */
+    goalReps?: number | null
   }>(),
-  { plateSettings: null, disabled: false, disabledReason: null },
+  { plateSettings: null, disabled: false, disabledReason: null, goalReps: null },
 )
 
 const emit = defineEmits<{
@@ -53,6 +55,18 @@ const weightLabel = computed(() => format(set.value.weight))
  */
 const amrapReps = computed(() => set.value.completedReps ?? set.value.prescribedReps)
 
+const goalReached = computed(
+  () => props.goalReps !== null && set.value.phase === 'done' && (set.value.completedReps ?? 0) >= props.goalReps,
+)
+
+/** What the AMRAP is chasing — the number from the progression, not the prescription. */
+const goalLabel = computed(() => {
+  if (props.goalReps === null) return null
+  if (goalReached.value) return 'Goal reached: more weight next time'
+
+  return `Goal: ${props.goalReps} reps for more weight`
+})
+
 const stateLabel = computed(() => {
   if (set.value.phase === 'skipped') return 'skipped'
   if (set.value.phase === 'done') return `${set.value.completedReps} reps done`
@@ -60,8 +74,10 @@ const stateLabel = computed(() => {
   return 'not logged'
 })
 
-const tapLabel = computed(
-  () => `Set ${props.setNumber}, ${repTarget.value} reps at ${weightLabel.value}, ${stateLabel.value}`,
+const tapLabel = computed(() =>
+  [`Set ${props.setNumber}, ${repTarget.value} reps at ${weightLabel.value}`, goalLabel.value, stateLabel.value]
+    .filter(Boolean)
+    .join(', '),
 )
 
 /** vuiii's `disabled` is CSS-only, so every handler guards itself as well. */
@@ -193,6 +209,14 @@ function onStep(delta: number): void {
         class="mt-0.5"
         :class="set.phase === 'done' ? 'text-accent-100!' : ''"
       />
+
+      <p
+        v-if="goalLabel"
+        class="mt-1 text-sm font-semibold tabular-nums"
+        :class="set.phase === 'done' ? 'text-white' : 'text-accent-700'"
+      >
+        {{ goalLabel }}
+      </p>
 
       <div class="mt-3 flex items-center justify-between gap-3">
         <button
