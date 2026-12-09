@@ -101,7 +101,7 @@ function primary(): void {
       <Icon name="dumbbell" size="large" class="TodayCard__icon shrink-0 text-accent-600" aria-hidden="true" />
       <div class="min-w-0">
         <p class="text-2xl font-bold text-ink-900">Strength · {{ props.item.programDay }}</p>
-        <p v-if="props.headline" class="text-lg leading-snug font-semibold tabular-nums text-ink-700">
+        <p v-if="props.headline" class="text-base leading-snug font-medium tabular-nums text-ink-700">
           {{ props.headline }}
         </p>
       </div>
@@ -122,7 +122,7 @@ function primary(): void {
         <p class="text-2xl font-bold text-ink-900">
           {{ prescriptionTitle(props.item.prescription) }}
         </p>
-        <p class="text-lg leading-snug font-semibold tabular-nums text-ink-700">{{ cardioLine }}</p>
+        <p class="text-base leading-snug font-medium tabular-nums text-ink-700">{{ cardioLine }}</p>
       </div>
     </div>
 

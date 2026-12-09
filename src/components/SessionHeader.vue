@@ -28,7 +28,7 @@ const emit = defineEmits<{ close: [] }>()
     />
     <div class="min-w-0 flex-1">
       <h1 class="text-2xl font-bold text-ink-900">{{ title }}</h1>
-      <p v-if="subtitle" class="text-lg leading-snug font-semibold tabular-nums text-ink-700">{{ subtitle }}</p>
+      <p v-if="subtitle" class="text-base leading-snug font-medium tabular-nums text-ink-700">{{ subtitle }}</p>
     </div>
     <span v-if="done" class="flex shrink-0 items-center gap-1 pt-1.5 text-sm font-semibold text-success-700">
       <Icon name="check" aria-hidden="true" />
