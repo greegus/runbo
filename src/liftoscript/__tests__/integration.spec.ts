@@ -252,3 +252,46 @@ describe('exercise keys', () => {
     expect(t2After.nextState.weights[0].value).toBe(80)
   })
 })
+
+describe('a percentage-weighted line keeps its working weight', () => {
+  // The T3 line of a real user program: two straight sets and an AMRAP, all at
+  // 60 % of the working weight, +2.5 kg once the AMRAP reaches 25.
+  const percentProgram = parseProgram(`# Week 1
+## Day 1
+t3: Lat Pulldown / 2x15, 1x15+ / 60% 90s / progress: custom() {~
+  if (completedReps[ns] >= 25) {
+    weights = weights[ns] + 2.5kg
+  }
+~}
+t3: Bent Over Row / ...t3: Lat Pulldown[1]
+`).program
+
+  function run(name: string, before: ExerciseState, completed: number[], liftedKg?: number) {
+    const sets = prescribe(percentProgram, name, before, ctx).sets
+    const logged = logSession(sets, completed).map((set) =>
+      liftedKg === undefined ? set : { ...set, weight: { value: liftedKg, unit: 'kg' as const } },
+    )
+    return { sets, result: evaluateSession(percentProgram, name, before, logged, ctx) }
+  }
+
+  it('prescribes 60 % of the working weight on every set', () => {
+    const sets = prescribe(percentProgram, 'T3:Bent Over Row', state(50), ctx).sets
+    expect(sets.map((set) => set.weight.value)).toEqual([30, 30, 30])
+  })
+
+  it('stores the working weight, not the lifted 60 %, when the script leaves it alone', () => {
+    const { result } = run('T3:Lat Pulldown', state(50), [15, 15, 20])
+    expect(result.nextState.weights).toEqual([{ value: 50, unit: 'kg' }])
+    expect(prescribe(percentProgram, 'T3:Lat Pulldown', result.nextState, ctx).sets[0].weight.value).toBe(30)
+  })
+
+  it('adds the increment to the working weight', () => {
+    const { result } = run('T3:Lat Pulldown', state(50), [15, 15, 25])
+    expect(result.nextState.weights).toEqual([{ value: 52.5, unit: 'kg' }])
+  })
+
+  it('scales a weight changed mid-session back up to a working weight', () => {
+    const { result } = run('T3:Lat Pulldown', state(50), [15, 15, 20], 36)
+    expect(result.nextState.weights).toEqual([{ value: 60, unit: 'kg' }])
+  })
+})

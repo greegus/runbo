@@ -49,6 +49,7 @@ import {
   calculate1RM,
   convert,
   divide,
+  equals,
   format,
   isPercent,
   isWeight,
@@ -690,6 +691,38 @@ function estimate1RM(sessionLog: SessionLog, fallback: Weight | undefined, ctx: 
   return best ?? fallback ?? weight(0, ctx.units)
 }
 
+/** The group the `index`-th set (0-based) of a variation belongs to. */
+function groupOfSet(groups: SetGroup[], index: number): SetGroup | undefined {
+  let remaining = index
+  for (const group of groups) {
+    if (remaining < group.count) return group
+    remaining -= group.count
+  }
+  return undefined
+}
+
+/**
+ * The working weight a lifted set stands for.
+ *
+ * A set the program writes as a percentage (`60%`) is lifted at that share of
+ * the working weight, but the progression writes `weights` straight back into
+ * the stored working weight. Handing it the lifted 30 kg of a 50 kg × 60 % set
+ * would store 30 kg, and the next session would prescribe 60 % of THAT — the
+ * weight would shrink every session the script leaves it alone. So the script
+ * sees the working weight: unchanged when the athlete lifted what was
+ * prescribed, scaled back up when they changed it mid-session.
+ */
+function workingEquivalent(
+  lifted: Weight,
+  group: SetGroup | undefined,
+  working: Weight | undefined,
+  ctx: EvalContext,
+): Weight {
+  if (group?.weight?.kind !== 'percent' || group.weight.value <= 0) return lifted
+  if (working && equals(lifted, roundWeight(applyPercent(working, percent(group.weight.value)), ctx))) return working
+  return divide(lifted, group.weight.value / 100)
+}
+
 function buildScope(
   exercise: ExerciseLine,
   exerciseState: ExerciseState,
@@ -701,12 +734,13 @@ function buildScope(
   const working = workingWeight(exerciseState, groups)
 
   const logged: SetLog[] = sessionLog
-  const weights = logged.map((set) => asWeightValue(set.weight))
+  const lifted = logged.map((set) => asWeightValue(set.weight))
+  const weights = lifted.map((set, index) => workingEquivalent(set, groupOfSet(groups, index), working, ctx))
   const fallbackWeights = exerciseState.weights.map(asWeightValue)
 
   const vars: Record<string, ScriptValue> = {
     weights: weights.length > 0 ? weights : fallbackWeights,
-    completedWeights: weights.length > 0 ? weights : fallbackWeights,
+    completedWeights: lifted.length > 0 ? lifted : fallbackWeights,
     reps: logged.map((set) => set.prescribedReps),
     minReps: logged.map((set) => set.minReps ?? set.prescribedReps),
     completedReps: logged.map((set) => set.completedReps ?? 0),
