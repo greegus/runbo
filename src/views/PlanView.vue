@@ -143,8 +143,8 @@ watch(
 </script>
 
 <template>
-  <section class="mx-auto flex max-w-lg flex-col gap-4 p-4">
-    <h1 class="text-2xl font-bold text-ink-900">Plan</h1>
+  <section class="mx-auto flex max-w-lg flex-col gap-4 p-4 pb-16">
+    <h1 class="title-page">Plan</h1>
 
     <!-- An empty session list before the first snapshot is not an empty week:
          the skeleton stays until `isLoaded` answers. -->

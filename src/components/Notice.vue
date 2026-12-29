@@ -14,7 +14,9 @@ import { Icon } from 'vuiii'
  * - `info`: the same surface, for a note worth an icon (offline / pending sync,
  *   a tip on what a setting costs).
  * - `warning`: something that leaves wrong data or an unworkable plan behind
- *   if ignored, or advice about today — the accent tint.
+ *   if ignored, or advice about today — the accent tint. Unlike error and
+ *   success it follows the scope: on the brand gradient it is a frosted white
+ *   panel with white text, on paper the pale orange one.
  * - `error`: something failed. Red, not the accent: the accent is the app's
  *   "do this" colour, and a failure dressed in it reads as one more call to
  *   action. Dark red on a pale red tint stays legible under gym lighting.
@@ -37,11 +39,11 @@ const props = withDefaults(
 )
 
 const TONE_CLASSES: Record<Tone, string> = {
-  neutral: 'border-ink-200 bg-ink-50 text-ink-700',
-  info: 'border-ink-200 bg-ink-50 text-ink-700',
-  warning: 'border-accent-200 bg-accent-50 text-accent-800',
-  error: 'border-red-300 bg-red-50 text-red-800',
-  success: 'border-success-200 bg-success-50 text-success-800',
+  neutral: 'border-transparent bg-ink-50 text-ink-700',
+  info: 'border-transparent bg-ink-50 text-ink-700',
+  warning: 'border-accent-200 bg-accent-50 font-medium text-accent-800',
+  error: 'on-paper border-red-300 bg-red-50 text-red-800',
+  success: 'on-paper border-success-200 bg-success-50 text-success-800',
 }
 
 /** The icon's own colour: on the grey surfaces it carries the meaning, on the tints it matches the text. */

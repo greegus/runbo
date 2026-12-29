@@ -449,15 +449,13 @@ function setComebackGap(value: unknown): void {
 </script>
 
 <template>
-  <!-- The cards draw no border or background of their own, so vuiii's 1.5rem
-       card padding only pushed every section inwards from the page gutter.
-       Zero sideways lines them up with the header, on the same 1rem gutter the
-       other pages' content sits on. Scoped here rather than set on :root:
-       vuiii's dialogs pad themselves with the same variable. -->
-  <section class="mx-auto flex max-w-lg flex-col gap-4 p-4 [--vuiii-card-padding:1rem_0]">
+  <!-- The cards are frosted panels like every other card in the app, so they
+       take the same 1rem inset on all sides (vuiii's 1.5rem is roomier than the
+       rest of the app). Scoped here rather than set on :root: vuiii's dialogs
+       pad themselves with the same variable. -->
+  <section class="mx-auto flex max-w-lg flex-col gap-4 p-4 pb-16 [--vuiii-card-padding:1rem]">
     <header>
-      <h1 class="text-2xl font-bold text-ink-900">Settings</h1>
-      <p v-if="profile" class="mt-1 text-sm text-ink-500">{{ profile.email }}</p>
+      <h1 class="title-page">Settings</h1>
     </header>
 
     <!-- The profile arrives through a live subscription; binding the forms to a

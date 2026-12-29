@@ -26,7 +26,6 @@ const props = withDefaults(
     activeSession?: Session | null
     /** Today's finished session: the day is logged and must not be started again. */
     doneSession?: Session | null
-    explanation?: string | null
     /** Today is the week's suggested sauna day. */
     saunaSuggested?: boolean
     /** The sauna claimed today — a note on the day, whatever the day holds. */
@@ -40,7 +39,6 @@ const props = withDefaults(
     zones: undefined,
     activeSession: null,
     doneSession: null,
-    explanation: null,
     saunaSuggested: false,
     saunaClaimed: null,
     busy: false,
@@ -85,7 +83,7 @@ function primary(): void {
 </script>
 
 <template>
-  <section class="flex flex-col gap-4 rounded-xl border border-ink-200 bg-white p-4" aria-label="Today's plan">
+  <section class="flex flex-col gap-4" aria-label="Today's plan">
     <!-- The page title already says "Today"; the header only carries the deload
          badge. A lighter week is planned, not a mistake. -->
     <header v-if="props.isDeloadWeek" class="flex flex-wrap items-center gap-2">
@@ -131,7 +129,7 @@ function primary(): void {
       <Icon name="meditation" size="large" class="TodayCard__icon shrink-0 text-accent-600" aria-hidden="true" />
       <div>
         <p class="text-2xl font-bold text-ink-900">Rest day</p>
-        <p class="text-sm text-ink-500">Nothing is planned. Recovery is part of the week.</p>
+        <p class="text-sm text-ink-900">Nothing is planned. Recovery is part of the week.</p>
       </div>
     </div>
 
@@ -141,7 +139,7 @@ function primary(): void {
          a claim, the week's one suggestion shows here on its rest day. -->
     <div
       v-if="props.saunaClaimed || (props.saunaSuggested && !props.item)"
-      class="flex min-h-[48px] items-center gap-2 rounded-lg bg-ink-50 py-1 pr-1 pl-3 text-sm text-ink-700"
+      class="flex min-h-[48px] items-center gap-3 rounded-lg bg-ink-50 px-3 py-2 text-sm text-ink-700"
       :role="props.saunaClaimed ? 'status' : undefined"
     >
       <Icon name="sauna" class="shrink-0 text-accent-600" aria-hidden="true" />
@@ -163,12 +161,10 @@ function primary(): void {
       </template>
 
       <template v-else>
-        <span class="min-w-0 flex-1 py-2">
-          <span class="font-semibold text-ink-900">Sauna suggested.</span> 15–20 min, easy heat, drink water.
-        </span>
+        <span class="min-w-0 flex-1"> <span class="font-semibold text-ink-900">Sauna suggested.</span> 15–20 min </span>
         <button
           type="button"
-          class="min-h-[40px] shrink-0 rounded-lg border border-accent-600 px-3 font-semibold text-accent-700 focus-visible:outline-2 focus-visible:outline-accent-600"
+          class="min-h-[40px] shrink-0 rounded-lg border border-ink-300 px-4 font-semibold text-ink-900 focus-visible:outline-2 focus-visible:outline-accent-600"
           :disabled="props.busy"
           @click="emit('claim-sauna')"
         >
@@ -176,8 +172,6 @@ function primary(): void {
         </button>
       </template>
     </div>
-
-    <p v-if="props.explanation" class="text-sm text-ink-500">{{ props.explanation }}</p>
 
     <p v-if="props.activeSession" role="status" class="text-sm text-ink-700">
       You have a session in progress from earlier today.
@@ -189,7 +183,7 @@ function primary(): void {
       <p role="status" class="text-sm text-ink-700">Session done. Today is logged.</p>
       <router-link
         :to="{ name: 'history' }"
-        class="min-h-[48px] w-full rounded-xl border border-ink-300 px-4 py-3 text-center text-base font-semibold text-ink-700"
+        class="min-h-[56px] w-full rounded-xl border border-ink-300 px-4 py-3 text-center text-base font-semibold text-ink-900"
       >
         See it in History
       </router-link>
@@ -199,7 +193,7 @@ function primary(): void {
     <button
       v-else-if="props.item || props.activeSession"
       type="button"
-      class="min-h-[56px] w-full rounded-xl bg-accent-600 px-4 text-lg font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700"
+      class="btn-primary w-full text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700"
       :aria-disabled="props.busy"
       @click="primary()"
     >

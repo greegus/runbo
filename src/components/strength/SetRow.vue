@@ -108,8 +108,8 @@ function onStep(delta: number): void {
       type="button"
       class="flex w-full min-h-[56px] items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
       :class="[
-        set.phase === 'done' ? 'border-accent-600 bg-accent-600 text-white' : '',
-        set.phase === 'untouched' ? 'border-ink-300 bg-white text-ink-900' : '',
+        set.phase === 'done' ? 'border-primary bg-primary text-on-primary' : '',
+        set.phase === 'untouched' ? 'border-ink-300 bg-surface text-ink-900' : '',
         set.phase === 'skipped' ? 'border-dashed border-ink-300 bg-ink-50 text-ink-400' : '',
         disabled ? 'opacity-50' : '',
       ]"
@@ -120,10 +120,10 @@ function onStep(delta: number): void {
     >
       <span class="min-w-0 flex-1">
         <span class="flex flex-wrap items-baseline gap-x-2 text-sm">
-          <span class="font-semibold" :class="set.phase === 'done' ? 'text-white' : 'text-ink-500'">
+          <span class="font-semibold" :class="set.phase === 'done' ? 'text-on-primary' : 'text-ink-500'">
             Set {{ setNumber }}
           </span>
-          <span v-if="set.label" :class="set.phase === 'done' ? 'text-accent-100' : 'text-ink-500'">
+          <span v-if="set.label" :class="set.phase === 'done' ? 'text-on-primary/70' : 'text-ink-500'">
             {{ set.label }}
           </span>
         </span>
@@ -133,7 +133,7 @@ function onStep(delta: number): void {
           :class="set.phase === 'skipped' ? 'line-through' : ''"
         >
           <span class="font-semibold">{{ repTarget }} reps</span>
-          <span :class="set.phase === 'done' ? 'text-accent-100' : 'text-ink-600'">{{ weightLabel }}</span>
+          <span :class="set.phase === 'done' ? 'text-on-primary/70' : 'text-ink-600'">{{ weightLabel }}</span>
         </span>
 
         <PlateHint
@@ -142,7 +142,7 @@ function onStep(delta: number): void {
           :settings="plateSettings"
           compact
           class="mt-0.5"
-          :class="set.phase === 'done' ? 'text-accent-100!' : ''"
+          :class="set.phase === 'done' ? 'text-on-primary/70!' : ''"
         />
       </span>
 
@@ -165,14 +165,14 @@ function onStep(delta: number): void {
       v-else
       class="rounded-xl border px-4 py-3"
       :class="[
-        set.phase === 'done' ? 'border-accent-600 bg-accent-600 text-white' : '',
-        set.phase === 'untouched' ? 'border-ink-300 bg-white' : '',
+        set.phase === 'done' ? 'border-primary bg-primary text-on-primary' : '',
+        set.phase === 'untouched' ? 'border-ink-300 bg-surface' : '',
         set.phase === 'skipped' ? 'border-dashed border-ink-300 bg-ink-50 text-ink-400' : '',
         disabled ? 'opacity-50' : '',
       ]"
     >
       <div class="flex flex-wrap items-baseline gap-x-2 text-sm">
-        <span class="font-semibold" :class="set.phase === 'done' ? 'text-white' : 'text-ink-500'">
+        <span class="font-semibold" :class="set.phase === 'done' ? 'text-on-primary' : 'text-ink-500'">
           Set {{ setNumber }}
         </span>
         <!-- Skipped reads as it does on every other set: the prescription
@@ -180,7 +180,7 @@ function onStep(delta: number): void {
         <span
           class="font-semibold tabular-nums"
           :class="{
-            'text-white': set.phase === 'done',
+            'text-on-primary': set.phase === 'done',
             'text-ink-900': set.phase === 'untouched',
             'line-through': set.phase === 'skipped',
           }"
@@ -190,14 +190,14 @@ function onStep(delta: number): void {
         <span
           class="tabular-nums"
           :class="{
-            'text-accent-100': set.phase === 'done',
+            'text-on-primary/70': set.phase === 'done',
             'text-ink-600': set.phase === 'untouched',
             'line-through': set.phase === 'skipped',
           }"
         >
           {{ weightLabel }}
         </span>
-        <span v-if="set.label" :class="set.phase === 'done' ? 'text-accent-100' : 'text-ink-500'">
+        <span v-if="set.label" :class="set.phase === 'done' ? 'text-on-primary/70' : 'text-ink-500'">
           {{ set.label }}
         </span>
       </div>
@@ -207,13 +207,14 @@ function onStep(delta: number): void {
         :weight="set.weight"
         :settings="plateSettings"
         class="mt-0.5"
-        :class="set.phase === 'done' ? 'text-accent-100!' : ''"
+        :class="set.phase === 'done' ? 'text-on-primary/70!' : ''"
+        :on-primary="set.phase === 'done'"
       />
 
       <p
         v-if="goalLabel"
         class="mt-1 text-sm font-semibold tabular-nums"
-        :class="set.phase === 'done' ? 'text-white' : 'text-accent-700'"
+        :class="set.phase === 'done' ? 'text-on-primary' : 'text-accent-700'"
       >
         {{ goalLabel }}
       </p>
@@ -224,7 +225,7 @@ function onStep(delta: number): void {
           class="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           :class="
             set.phase === 'done'
-              ? 'border-white/50 text-white focus-visible:outline-white'
+              ? 'border-on-primary/40 text-on-primary focus-visible:outline-on-primary'
               : 'border-ink-300 text-ink-700 focus-visible:outline-accent-600'
           "
           :disabled="disabled"
@@ -250,11 +251,11 @@ function onStep(delta: number): void {
           <template v-else>
             <span
               class="text-5xl leading-none font-bold tabular-nums"
-              :class="set.phase === 'done' ? 'text-white' : 'text-ink-300'"
+              :class="set.phase === 'done' ? 'text-on-primary' : 'text-ink-300'"
             >
               {{ amrapReps }}
             </span>
-            <span class="mt-1 text-xs uppercase" :class="set.phase === 'done' ? 'text-accent-100' : 'text-ink-500'">
+            <span class="mt-1 text-xs uppercase" :class="set.phase === 'done' ? 'text-on-primary/70' : 'text-ink-500'">
               {{ set.phase === 'done' ? 'reps done' : 'tap to log' }}
             </span>
           </template>
@@ -265,7 +266,7 @@ function onStep(delta: number): void {
           class="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           :class="
             set.phase === 'done'
-              ? 'border-white/50 text-white focus-visible:outline-white'
+              ? 'border-on-primary/40 text-on-primary focus-visible:outline-on-primary'
               : 'border-ink-300 text-ink-700 focus-visible:outline-accent-600'
           "
           :disabled="disabled"

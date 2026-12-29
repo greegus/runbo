@@ -37,7 +37,7 @@ export default defineConfig({
       },
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
         // The app shell only. Firestore data is NOT cached here — the persistent
         // local cache in `firebaseApp.ts` owns offline data, and a service
         // worker caching the same reads would serve a second, staler copy.

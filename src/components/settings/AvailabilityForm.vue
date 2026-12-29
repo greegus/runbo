@@ -195,7 +195,7 @@ watch(blockedReason, (value) => emit('update:blockedReason', value), { immediate
     <!-- Read off `weeklyTrackBudget` rather than restated by hand: the split the
          athlete asked for is not always the split they get — cardio keeps a day
          whenever there is cardio to do, and the week can be shorter than the ask. -->
-    <div class="rounded-lg border border-ink-200 bg-ink-50 p-4 text-sm text-ink-900">
+    <div class="rounded-lg bg-ink-50 p-4 text-sm text-ink-900">
       At {{ modelValue.daysPerWeek }} {{ modelValue.daysPerWeek === 1 ? 'day' : 'days' }} a week you get
       {{ budget.strengthDays }} lifting {{ budget.strengthDays === 1 ? 'day' : 'days' }} and
       {{

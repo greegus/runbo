@@ -24,7 +24,7 @@ const props = withDefaults(
 </script>
 
 <template>
-  <figure class="chart flex flex-col rounded-lg border border-ink-200 bg-white p-4">
+  <figure class="chart flex flex-col rounded-lg bg-surface p-4">
     <figcaption class="flex flex-col gap-0.5">
       <h3 class="text-sm font-semibold text-ink-900">{{ props.title }}</h3>
       <p v-if="props.subtitle" class="text-xs text-ink-500">{{ props.subtitle }}</p>
@@ -32,7 +32,7 @@ const props = withDefaults(
 
     <!-- A frame with axes and no data is a lie about having data, so an empty
          chart renders the sentence and nothing else. -->
-    <p v-if="props.layout.isEmpty" class="mt-3 rounded-lg border border-ink-200 bg-ink-50 p-3 text-sm text-ink-500">
+    <p v-if="props.layout.isEmpty" class="mt-3 rounded-lg bg-ink-50 p-3 text-sm text-ink-500">
       {{ props.layout.emptyMessage }}
     </p>
 
@@ -182,7 +182,13 @@ const props = withDefaults(
   --chart-label: var(--color-ink-500);
   --chart-ink: var(--color-ink-900);
   --chart-stub: var(--color-ink-300);
-  --chart-surface: #ffffff;
+  --chart-surface: var(--color-surface);
+}
+
+/* On the brand gradient the emphasis series is white and the context series
+   a dimmer white, so the two still read apart. */
+:global(.on-brand .chart) {
+  --chart-context: var(--color-ink-400);
 }
 
 /* Reduce is the default state, not the override: the reveal only exists for

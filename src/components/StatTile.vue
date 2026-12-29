@@ -45,13 +45,11 @@ const displayValue = computed(() => (hasValue.value ? String(props.value) : '—
   <component
     :is="props.to ? 'router-link' : 'div'"
     :to="props.to ?? undefined"
-    class="flex flex-col gap-1 rounded-lg border border-ink-200 bg-ink-50 p-4"
-    :class="
-      props.to ? 'min-h-[48px] hover:border-ink-300 focus-visible:outline-2 focus-visible:outline-accent-600' : ''
-    "
+    class="flex flex-col gap-1 rounded-lg bg-ink-50 p-4"
+    :class="props.to ? 'min-h-[48px] hover:bg-ink-100 focus-visible:outline-2 focus-visible:outline-accent-600' : ''"
   >
-    <span class="flex items-center gap-1.5 text-xs font-medium text-ink-500">
-      <Icon v-if="props.icon" :name="props.icon" aria-hidden="true" class="text-ink-400" />
+    <span class="flex items-center gap-1.5 text-xs font-medium text-ink-900">
+      <Icon v-if="props.icon" :name="props.icon" aria-hidden="true" class="text-ink-900" />
       {{ props.label }}
     </span>
 
@@ -64,9 +62,9 @@ const displayValue = computed(() => (hasValue.value ? String(props.value) : '—
       >
         {{ displayValue }}
       </span>
-      <span v-if="props.unit && hasValue" class="text-sm font-medium text-ink-500">{{ props.unit }}</span>
+      <span v-if="props.unit && hasValue" class="text-sm font-medium text-ink-900">{{ props.unit }}</span>
     </span>
 
-    <span v-if="props.hint" class="text-xs text-ink-500">{{ props.hint }}</span>
+    <span v-if="props.hint" class="text-xs text-ink-900">{{ props.hint }}</span>
   </component>
 </template>

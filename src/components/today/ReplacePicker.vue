@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import { Icon } from 'vuiii'
 
+import AppSheet from '@/components/AppSheet.vue'
+import SheetRow from '@/components/SheetRow.vue'
 import { strengthHeadline } from '@/session/strengthHeadline'
 import type { ReplacementOption } from '@/training/composer'
 import { describeTargets, prescriptionTitle } from '@/training/zones'
@@ -9,8 +11,9 @@ import type { PlannedItem, Profile } from '@/types'
 import { WEEKDAY_LABELS, weekdayIndexMondayFirst } from '@/utils/date'
 
 /**
- * "Train something else today": the week's other workouts, one tap each, and
- * the swap to the other track when it offers something they do not.
+ * "Train something else today": a row on Today that opens a sheet with the
+ * week's other workouts, one tap each, and the swap to the other track when it
+ * offers something they do not.
  *
  * Like `TodayCard`, it decides nothing. The list arrives from
  * `replacementOptions` already filtered — no strength day past the one the
@@ -111,46 +114,36 @@ const rows = computed(() => {
   return rows
 })
 
-function choose(row: Row): void {
+/** The pick waits for the sheet to leave: Today redraws under it as it lands. */
+let picked: Row | null = null
+
+function choose(row: Row, close: () => void): void {
   if (props.busy) return
+  picked = row
+  close()
+}
+
+function onClosed(): void {
   open.value = false
-  row.choose()
+  const row = picked
+  picked = null
+  row?.choose()
 }
 </script>
 
 <template>
-  <section v-if="rows.length > 0" class="flex flex-col rounded-xl border border-ink-300 p-1">
-    <button
-      type="button"
-      class="flex min-h-[48px] w-full items-center justify-between rounded-lg px-3 text-base font-semibold text-ink-700"
-      :aria-expanded="open"
-      aria-controls="replace-picker-list"
-      @click="open = !open"
-    >
-      Train something else today
-      <Icon
-        name="chevron-down"
-        class="collapse-chevron shrink-0 text-ink-500"
-        :class="{ 'rotate-180': open }"
-        aria-hidden="true"
-      />
-    </button>
+  <template v-if="rows.length > 0">
+    <SheetRow icon="swap" label="Train something else today" @click="open = true" />
 
-    <!-- Stays mounted so the height can animate; `inert` keeps the closed list out of reach. -->
-    <div id="replace-picker-list" class="collapse-panel" :class="{ 'collapse-panel--open': open }" :inert="!open">
-      <div class="flex min-h-0 flex-col gap-2 overflow-hidden px-2">
-        <p class="px-1 text-sm text-ink-500">
-          Pick a workout from later this week, or one the week still owes. A later one moves to today — it is not added
-          on top.
-        </p>
-
-        <ul class="flex flex-col gap-2 pb-2">
+    <AppSheet v-if="open" title="Train something else" @close="onClosed()">
+      <template #default="{ close }">
+        <ul class="flex flex-col gap-2">
           <li v-for="row in rows" :key="row.key">
             <button
               type="button"
-              class="flex min-h-[56px] w-full items-start gap-3 rounded-xl border border-ink-200 bg-white px-4 py-3 text-left"
+              class="flex min-h-[56px] w-full items-start gap-3 rounded-xl bg-surface px-4 py-3 text-left"
               :aria-disabled="props.busy"
-              @click="choose(row)"
+              @click="choose(row, close)"
             >
               <Icon :name="row.icon" class="mt-0.5 shrink-0 text-accent-600" aria-hidden="true" />
               <span class="flex min-w-0 flex-col">
@@ -166,7 +159,7 @@ function choose(row: Row): void {
             </button>
           </li>
         </ul>
-      </div>
-    </div>
-  </section>
+      </template>
+    </AppSheet>
+  </template>
 </template>

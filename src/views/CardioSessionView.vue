@@ -9,6 +9,7 @@ import PrescriptionCard from '@/components/cardio/PrescriptionCard.vue'
 import Notice from '@/components/Notice.vue'
 import ReadinessSheet from '@/components/ReadinessSheet.vue'
 import SessionHeader from '@/components/SessionHeader.vue'
+import { READINESS_CHECK } from '@/constants/features'
 import { deleteSession, loadSession, saveSession } from '@/services/sessionsService'
 import { cardioLogPatch, emptyCardioLogDraft, fromSession } from '@/session/cardioLog'
 import type { CardioLogDraft } from '@/session/types'
@@ -107,7 +108,7 @@ function adopt(next: Session): void {
   // Readiness is optional and offered once. A session started from Today may
   // already carry it; a resumed one that never answered still gets the offer.
   readinessSettled.value = next.readiness !== undefined || next.status === 'done'
-  readinessOpen.value = !readinessSettled.value
+  readinessOpen.value = READINESS_CHECK && !readinessSettled.value
 }
 
 async function resolveSession(): Promise<void> {
@@ -359,7 +360,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div v-else-if="phase === 'missing'" class="flex-1 px-4 py-6">
-      <h1 class="text-2xl font-bold text-ink-900">Session not found</h1>
+      <h1 class="title-section">Session not found</h1>
       <p class="mt-2 text-ink-500">This session no longer exists, or it belongs to another account.</p>
       <Button
         color="primary"
@@ -407,7 +408,9 @@ onBeforeUnmount(() => {
             {{ session.notes }}
           </p>
           <p class="text-ink-700">Logged. Nice work.</p>
-          <Notice v-if="pendingSync" tone="info" icon="info">Saved on this device — it will sync when you’re back online.</Notice>
+          <Notice v-if="pendingSync" tone="info" icon="info"
+            >Saved on this device — it will sync when you’re back online.</Notice
+          >
         </template>
 
         <CardioLogForm
@@ -426,7 +429,7 @@ onBeforeUnmount(() => {
           v-if="!isDone && !isImported"
           label="Abandon session"
           prefix-icon="trash"
-          variant="text"
+          variant="outlined"
           color="secondary"
           class="self-center"
           :disabled="busy"
@@ -439,7 +442,7 @@ onBeforeUnmount(() => {
            instead of pushed by it, and the minutes field is the last thing the
            athlete types. -->
       <div
-        class="sticky bottom-0 border-t border-ink-200 bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+        class="bar-bottom sticky bottom-0 border-t border-ink-200 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       >
         <Notice v-if="error" tone="error" class="mb-3">{{ error }}</Notice>
 

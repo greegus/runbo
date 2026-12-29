@@ -2,37 +2,70 @@
 @import 'vuiii/style.css';
 
 /*
- * runbo is light-mode only: the app is used in a bright gym, held at arm's
- * length, so everything is maximum contrast on white. No dark variants —
- * vuiii's own dark blocks only apply under `.vuiii-mode-dark`/`-auto`, which
- * we never set.
+ * runbo sits on the brand: the app's screens are white type on an orange
+ * gradient that darkens towards magenta at the bottom, not a form on white.
+ * The paper look (dark ink on white) remains for what floats above the app —
+ * sheets, dialogs, toasts — and for tinted notices.
+ *
+ * Both looks share the same utilities. `.on-brand` (the app shell) re-points
+ * the ink, accent, success and role tokens at white and translucent whites, so
+ * a `text-ink-500` caption or `bg-surface` card reads right on the gradient
+ * without every view knowing; `.on-paper` points them back at the paper
+ * palette beneath it. vuiii follows through one mapping onto the same tokens.
+ * No dark variants — vuiii's own dark blocks only apply under
+ * `.vuiii-mode-dark`/`-auto`, which we never set.
  */
 
-@theme {
+/* The paper palette, written once: `@theme` and `.on-paper` both read it. */
+:root {
   /* One strong accent: a high-chroma orange that stays readable under gym
      lighting and marks the single "do this now" affordance on every screen. */
-  --color-accent-50: #fff3ed;
-  --color-accent-100: #ffe2d3;
-  --color-accent-200: #ffc0a4;
-  --color-accent-300: #ff966c;
-  --color-accent-400: #ff6a33;
-  --color-accent-500: #f2490b;
-  --color-accent-600: #d13906;
-  --color-accent-700: #ad2c09;
-  --color-accent-800: #8b250f;
-  --color-accent-900: #72210f;
+  --paper-accent-50: #fff3ed;
+  --paper-accent-100: #ffe2d3;
+  --paper-accent-200: #ffc0a4;
+  --paper-accent-300: #ff966c;
+  --paper-accent-400: #ff6a33;
+  --paper-accent-500: #f2490b;
+  --paper-accent-600: #d13906;
+  --paper-accent-700: #ad2c09;
+  --paper-accent-800: #8b250f;
+  --paper-accent-900: #72210f;
 
   /* Cool-toned neutrals: near-black ink on white keeps numerals crisp. */
-  --color-ink-50: #f6f7f9;
-  --color-ink-100: #eceef2;
-  --color-ink-200: #d9dde4;
-  --color-ink-300: #b8bfcc;
-  --color-ink-400: #8d97a8;
-  --color-ink-500: #6b7585;
-  --color-ink-600: #525b69;
-  --color-ink-700: #3e4551;
-  --color-ink-800: #272c35;
-  --color-ink-900: #14181f;
+  --paper-ink-50: #f6f7f9;
+  --paper-ink-100: #eceef2;
+  --paper-ink-200: #d9dde4;
+  --paper-ink-300: #b8bfcc;
+  --paper-ink-400: #8d97a8;
+  --paper-ink-500: #6b7585;
+  --paper-ink-600: #525b69;
+  --paper-ink-700: #3e4551;
+  --paper-ink-800: #272c35;
+  --paper-ink-900: #14181f;
+}
+
+@theme {
+  --color-accent-50: var(--paper-accent-50);
+  --color-accent-100: var(--paper-accent-100);
+  --color-accent-200: var(--paper-accent-200);
+  --color-accent-300: var(--paper-accent-300);
+  --color-accent-400: var(--paper-accent-400);
+  --color-accent-500: var(--paper-accent-500);
+  --color-accent-600: var(--paper-accent-600);
+  --color-accent-700: var(--paper-accent-700);
+  --color-accent-800: var(--paper-accent-800);
+  --color-accent-900: var(--paper-accent-900);
+
+  --color-ink-50: var(--paper-ink-50);
+  --color-ink-100: var(--paper-ink-100);
+  --color-ink-200: var(--paper-ink-200);
+  --color-ink-300: var(--paper-ink-300);
+  --color-ink-400: var(--paper-ink-400);
+  --color-ink-500: var(--paper-ink-500);
+  --color-ink-600: var(--paper-ink-600);
+  --color-ink-700: var(--paper-ink-700);
+  --color-ink-800: var(--paper-ink-800);
+  --color-ink-900: var(--paper-ink-900);
 
   /* Success: green confirms that something succeeded or is complete — a
      finished lift, a logged session or day, "Saved", a card that has paid
@@ -44,21 +77,90 @@
   --color-success-700: var(--color-green-700);
   --color-success-800: var(--color-green-800);
 
-  /* The sheets' desktop entrance: a centred dialog fades and grows into place
-     instead of rising from an edge it is no longer attached to. */
-  --animate-dialog-in: dialog-in 160ms ease-out;
+  /* The gradient's stops: the accent at both edges, a touch lighter in the
+     middle. Bars pinned to an edge take that edge's colour. */
+  --color-brand-top: var(--paper-accent-600);
+  --color-brand-middle: #f44e14;
+  --color-brand-bottom: var(--paper-accent-600);
 
-  @keyframes dialog-in {
-    from {
-      opacity: 0;
-      transform: scale(0.96);
-    }
+  /* Roles that swap between the two looks. On paper the primary action is a
+     filled orange with white type; on the brand it is filled white with
+     orange type. A surface is a card: white on paper, a frosted white tint on
+     the brand. */
+  --color-primary: var(--paper-accent-600);
+  --color-primary-hover: var(--paper-accent-700);
+  --color-on-primary: #ffffff;
+  --color-surface: #ffffff;
+}
+
+/*
+ * Titles are the loud part of the type: black weight, italic, set big and
+ * tight, so a screen opens with its name rather than with a form. Long names
+ * (a session, an onboarding step) take the smaller size and still wrap within
+ * the 328 px a 360 px phone leaves.
+ */
+@utility title-page {
+  @apply mb-1 font-black text-ink-900 italic;
+  font-size: 3rem;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+@utility title-section {
+  @apply mb-1 font-black tracking-tight text-ink-900 italic;
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+/* A sheet's or dialog's title: the same voice, sized for a panel. */
+@utility title-dialog {
+  @apply mb-1 font-black tracking-tight text-ink-900 italic;
+  font-size: 1.75rem;
+  line-height: 1.05;
+}
+
+/* The wordmark on the sign-in screen: the title, larger still. */
+@utility title-hero {
+  @apply mb-1 font-black text-ink-900 italic;
+  font-size: 4rem;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+/*
+ * A screen's title arrives with the screen: it slides in from the left out of
+ * a sideways blur and settles fast, so opening a page has a beat without
+ * making anyone wait. It plays on every mount, which is every time a page is
+ * opened. Off for anyone who asked for less motion.
+ */
+@keyframes title-in {
+  /* A motion blur along the x axis only. `filter: blur()` smears both ways,
+     so the type is hidden and ghosted instead: copies of it trailing to the
+     left and one ahead, each softened a little, that close up onto the
+     letters as they land. */
+  from {
+    color: transparent;
+    text-shadow:
+      -36px 0 3px rgb(255 255 255 / 0.15),
+      -24px 0 3px rgb(255 255 255 / 0.25),
+      -12px 0 3px rgb(255 255 255 / 0.35),
+      0 0 3px rgb(255 255 255 / 0.4),
+      12px 0 3px rgb(255 255 255 / 0.2);
+    transform: translateX(-56px);
   }
 }
 
-/* Pull vuiii's primary onto the app accent so its buttons/inputs match. */
+@media (prefers-reduced-motion: no-preference) {
+  .title-page,
+  .title-section,
+  .title-hero {
+    animation: title-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
 :root {
-  --vuiii-color-primary: var(--color-accent-600);
+  /* The hover wash of a hand-rolled button: an ink shade on paper. */
+  --hover-tint: rgb(20 24 31 / 0.05);
 
   /* vuiii sizes fields at 2.5em of their own font, so a large input and a large
      button beside it came out 50 and 45 px — and the `min-h-*` utilities lose
@@ -78,8 +180,36 @@
   --vuiii-button-borderRadius--large: 0.75rem;
   --vuiii-button-fontSize--large: 1.125rem;
 
-  /* Primary is the accent: filled orange, or an orange outline. */
-  --vuiii-button-surface--primary--hover: var(--color-accent-700);
+  /* The scrim behind a sheet or dialog: dark and warm, so a gradient panel
+     still stands off the gradient page beneath it. */
+  --vuiii-dialog-backdropBgColor: rgb(30 4 14 / 0.6);
+
+  /* vuiii's icon sizes (20.8 / 28 px) crowd text-sized UI; these sit just
+     above the 16 px body text. */
+  --vuiii-icon-size--small: 1rem;
+  --vuiii-icon-size: 1.125rem;
+  --vuiii-icon-size--large: 1.25rem;
+}
+
+/*
+ * vuiii's colours, mapped onto the app's tokens. A `var()` in a custom
+ * property resolves where it is declared, so the mapping is declared on every
+ * scope that re-points the tokens: there it picks up that scope's values, and
+ * vuiii follows the brand and the paper looks without a list of literals.
+ */
+:root,
+.on-brand,
+.on-paper {
+  --vuiii-color-primary: var(--color-primary);
+  --vuiii-color-primary--darker: var(--color-primary-hover);
+  --vuiii-color-accent: var(--color-primary);
+  --vuiii-color-accent--darker: var(--color-primary-hover);
+
+  /* Primary is the accent: filled, or an outline. */
+  --vuiii-button-surface--primary: var(--color-primary);
+  --vuiii-button-surface--primary--hover: var(--color-primary-hover);
+  --vuiii-button-onSurface--primary: var(--color-on-primary);
+  --vuiii-button-accent--primary: var(--color-accent-600);
   --vuiii-button-accent--primary--hover: var(--color-accent-700);
 
   /* Secondary is the neutral ink outline ("Not today", "Train something else"). */
@@ -89,11 +219,16 @@
   --vuiii-button-accent--secondary: var(--color-ink-300);
   --vuiii-button-accent--secondary--hover: var(--color-ink-400);
 
-  /* vuiii's icon sizes (20.8 / 28 px) crowd text-sized UI; these sit just
-     above the 16 px body text. */
-  --vuiii-icon-size--small: 1rem;
-  --vuiii-icon-size: 1.125rem;
-  --vuiii-icon-size--large: 1.25rem;
+  --vuiii-checkbox-bgColor--checked: var(--color-primary);
+  --vuiii-checkbox-iconColor--checked: var(--color-on-primary);
+
+  --vuiii-card-bgColor: var(--color-surface);
+  --vuiii-card-textColor: var(--color-ink-900);
+
+  --vuiii-tabs-borderColor: var(--color-ink-200);
+  --vuiii-tabs-tab-textColor--active: var(--color-primary);
+  --vuiii-tabs-tab-textColor--hover: var(--color-primary-hover);
+  --vuiii-tabs-indicator-color: var(--color-primary);
 }
 
 /* vuiii draws an outline's text in its border colour; the app's outlines keep
@@ -108,8 +243,15 @@
   --textColor--hover: var(--color-ink-900);
 }
 
+/* vuiii's "accent" button (the chosen option of a RadioButtonGroup, such as
+   kg / lb) hard-codes white type; it is filled like the primary, so it takes
+   the primary's type: white on paper, orange on the brand. */
+.vuiii-button.vuiii-button--color-accent {
+  --onSurface: var(--color-on-primary);
+}
+
 .DialogStack__backdrop {
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(8px);
 }
 
 html,
@@ -118,14 +260,181 @@ body,
   height: 100%;
 }
 
+/* The page behind a rubber-band overscroll is the gradient's bottom end. */
+html {
+  background: var(--color-brand-bottom);
+}
+
+/* The body never scrolls (the app's `<main>` does), so the gradient stays put
+   behind the content without `background-attachment: fixed`. */
 body {
-  @apply bg-white text-ink-900;
+  @apply text-ink-900;
+  background: linear-gradient(
+    180deg,
+    var(--color-brand-top) 0%,
+    var(--color-brand-middle) 50%,
+    var(--color-brand-bottom) 100%
+  );
+}
+
+/*
+ * The brand look. Ink becomes white at falling opacities (900 = full white
+ * for headings and figures, 500 = captions, 200 = divider lines, 50 = a muted
+ * panel's frosted fill); the accent's text shades become white too, since
+ * orange type would vanish on orange.
+ */
+.on-brand {
+  --color-ink-50: rgb(255 255 255 / 0.1);
+  --color-ink-100: rgb(255 255 255 / 0.14);
+  --color-ink-200: rgb(255 255 255 / 0.24);
+  --color-ink-300: rgb(255 255 255 / 0.42);
+  --color-ink-400: rgb(255 255 255 / 0.6);
+  --color-ink-500: rgb(255 255 255 / 0.78);
+  --color-ink-600: rgb(255 255 255 / 0.84);
+  --color-ink-700: rgb(255 255 255 / 0.9);
+  --color-ink-800: rgb(255 255 255 / 0.95);
+  --color-ink-900: #fff;
+
+  --color-accent-50: rgb(255 255 255 / 0.18);
+  --color-accent-200: rgb(255 255 255 / 0.45);
+  --color-accent-300: rgb(255 255 255 / 0.6);
+  --color-accent-600: #fff;
+  --color-accent-700: #fff;
+  --color-accent-800: #fff;
+
+  /* Green type on orange is unreadable; a pale green still says "done". */
+  --color-success-600: #bbf7d0;
+  --color-success-700: #bbf7d0;
+  --color-success-800: #dcfce7;
+
+  --color-primary: #fff;
+  /* White cannot get lighter; the hover only warms it a hair. */
+  --color-primary-hover: var(--paper-accent-50);
+
+  /* Hover lightens on the gradient: a white wash, not an ink shade. */
+  --hover-tint: rgb(255 255 255 / 0.14);
+  --color-on-primary: var(--paper-accent-700);
+  --color-surface: rgb(255 255 255 / 0.12);
+
+  /* Inactive tabs step back; the active one is full white. */
+  --vuiii-tabs-tab-textColor: rgb(255 255 255 / 0.7);
+  --vuiii-tabs-tab-textColor--hover: #fff;
+
+  /* A field is a frosted well; the one being typed in only frosts a little
+     more. No ring, no brighter border: the fill alone says where you are. */
+  --field-line: rgb(255 255 255 / 0.18);
+  --vuiii-input-bgColor: var(--color-ink-50);
+  --vuiii-input-bgColor--focus: rgb(255 255 255 / 0.2);
+  --vuiii-field-borderColor: var(--field-line);
+  --vuiii-field-borderColor--active: var(--field-line);
+  --vuiii-field-borderColor--focus: var(--field-line);
+  --vuiii-input-borderColor: var(--field-line);
+  --vuiii-input-borderColor--focus: var(--field-line);
+  --vuiii-field-ringColor: transparent;
+  --vuiii-input-ringColor: transparent;
+}
+
+/* Each look sets its own body text. In the base layer, so a text utility on
+   the same element (a Notice's red or green tone) still wins. */
+@layer base {
+  .on-brand,
+  .on-paper {
+    color: var(--color-ink-900);
+  }
+}
+
+/* Chrome paints an autofilled field, and the preview of a suggestion,
+   opaque white over the frosted well, and the white type vanishes in it.
+   Numbers here are never worth autofilling; this keeps any that slip
+   through (and the preview) on the brand. */
+.on-brand input:is(:-webkit-autofill, :autofill) {
+  -webkit-text-fill-color: var(--color-ink-900);
+  caret-color: var(--color-ink-900);
+  transition: background-color 9999s step-end;
+}
+
+/* A native select's open list is drawn by the OS on white. */
+.on-brand option {
+  color: var(--paper-ink-900);
+}
+
+/* The paper look, restored inside the brand: the tinted notices. */
+.on-paper {
+  --hover-tint: rgb(20 24 31 / 0.05);
+  --color-ink-50: var(--paper-ink-50);
+  --color-ink-100: var(--paper-ink-100);
+  --color-ink-200: var(--paper-ink-200);
+  --color-ink-300: var(--paper-ink-300);
+  --color-ink-400: var(--paper-ink-400);
+  --color-ink-500: var(--paper-ink-500);
+  --color-ink-600: var(--paper-ink-600);
+  --color-ink-700: var(--paper-ink-700);
+  --color-ink-800: var(--paper-ink-800);
+  --color-ink-900: var(--paper-ink-900);
+
+  --color-accent-50: var(--paper-accent-50);
+  --color-accent-200: var(--paper-accent-200);
+  --color-accent-300: var(--paper-accent-300);
+  --color-accent-600: var(--paper-accent-600);
+  --color-accent-700: var(--paper-accent-700);
+  --color-accent-800: var(--paper-accent-800);
+
+  --color-success-600: var(--color-green-600);
+  --color-success-700: var(--color-green-700);
+  --color-success-800: var(--color-green-800);
+
+  --color-primary: var(--paper-accent-600);
+  --color-primary-hover: var(--paper-accent-700);
+  --color-on-primary: #fff;
+  --color-surface: #fff;
+}
+
+/*
+ * A sheet or dialog in the brand look: a piece of the app lifted above it.
+ * It carries the gradient itself (with `.on-brand`, so everything inside
+ * re-points like a screen does), and it is told apart from the same orange
+ * behind it by a darker, blurred scrim and a deep shadow, not by turning white.
+ */
+@utility sheet-brand {
+  background: linear-gradient(180deg, var(--color-brand-top), var(--color-brand-middle) 50%, var(--color-brand-bottom));
+  box-shadow:
+    0 -12px 40px rgb(30 4 14 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+
+/*
+ * A bar pinned to an edge of the scroller, in that edge's colour, frosted:
+ * translucent enough that the content scrolling under it shows through as a
+ * blur, opaque enough that its own labels stay legible over any card.
+ */
+/*
+ * The hand-rolled primary action (Start session, a comeback's accept): one
+ * full-height filled button. A white fill has nothing to lighten into, so its
+ * hover lifts it with a halo instead of the shared inset tint.
+ */
+@utility btn-primary {
+  @apply min-h-[56px] rounded-xl bg-primary px-4 font-semibold text-on-primary;
+
+  @media (hover: hover) {
+    &:not(:disabled):not([aria-disabled='true']):hover {
+      box-shadow: 0 0 0 4px rgb(255 255 255 / 0.25);
+    }
+  }
+}
+
+@utility bar-top {
+  @apply bg-brand-top/75 backdrop-blur-lg;
+}
+
+@utility bar-bottom {
+  @apply bg-brand-bottom/75 backdrop-blur-lg;
 }
 
 /*
  * One light hover for every hand-rolled button, whatever its fill: an inset
- * shadow lays a faint ink tint over the background (transparent, white or
- * accent alike) and follows the rounded corners. vuiii's own buttons keep
+ * shadow lays a faint tint over the background (transparent, white or accent
+ * alike) and follows the rounded corners. The tint is the scope's: an ink
+ * shade on paper, a white wash on the brand gradient, so hover lightens there. vuiii's own buttons keep
  * theirs. Pointer devices only, so a tap on a phone never leaves it stuck.
  */
 @layer base {
@@ -141,7 +450,7 @@ body {
 
   @media (hover: hover) {
     button:not(.vuiii-button):not(:disabled):not([aria-disabled='true']):hover {
-      box-shadow: inset 0 0 0 100vmax rgb(20 24 31 / 0.05);
+      box-shadow: inset 0 0 0 100vmax var(--hover-tint);
     }
   }
 
@@ -156,8 +465,8 @@ body {
 }
 
 /*
- * One expand/collapse for every disclosure in the app: the replace picker on
- * Today, the warmup on a lift. 0fr → 1fr animates to the content's own height,
+ * One expand/collapse for every disclosure in the app (today: the warmup on a
+ * lift). 0fr → 1fr animates to the content's own height,
  * whatever it holds; the panel's single child needs `min-h-0 overflow-hidden`.
  * The chevron is one icon turned over, not two swapped.
  */
@@ -204,4 +513,67 @@ body {
 
 .TabsNav[role='tablist'] .TabsNav__tab {
   margin-bottom: 0;
+}
+
+/*
+ * Every dialog rises from the bottom edge over a scrim that fades in, and
+ * leaves the same way. The app's sheets use the `sheet` transition on their
+ * whole layer (an explicit duration, since the transitions sit on children:
+ * `.sheet-backdrop` and `.sheet-panel`); vuiii's dialogs get the same rise
+ * on top of the fade they already do.
+ */
+.sheet-enter-active .sheet-backdrop,
+.sheet-leave-active .sheet-backdrop {
+  transition: opacity 220ms ease-out;
+}
+
+.sheet-enter-from .sheet-backdrop,
+.sheet-leave-to .sheet-backdrop {
+  opacity: 0;
+}
+
+.sheet-enter-active .sheet-panel,
+.sheet-leave-active .sheet-panel,
+.DialogStack .DialogStack__dialog.DialogStack__dialog-enter-active,
+.DialogStack .DialogStack__dialog.DialogStack__dialog-leave-active {
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 200ms ease-out;
+}
+
+/* A phone's sheet starts just below the screen; a centred dialog further
+   down, from the bottom edge of the window. */
+.sheet-enter-from .sheet-panel,
+.sheet-leave-to .sheet-panel {
+  transform: translateY(100%);
+}
+
+.DialogStack .DialogStack__dialog.DialogStack__dialog-enter-from,
+.DialogStack .DialogStack__dialog.DialogStack__dialog-leave-to {
+  transform: translateY(50vh);
+}
+
+@media (min-width: 40rem) {
+  .sheet-enter-from .sheet-panel,
+  .sheet-leave-to .sheet-panel {
+    transform: translateY(50vh);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-enter-active .sheet-panel,
+  .sheet-leave-active .sheet-panel,
+  .DialogStack .DialogStack__dialog.DialogStack__dialog-enter-active,
+  .DialogStack .DialogStack__dialog.DialogStack__dialog-leave-active {
+    transition: opacity 150ms ease-out;
+  }
+
+  .sheet-enter-from .sheet-panel,
+  .sheet-leave-to .sheet-panel,
+  .DialogStack .DialogStack__dialog.DialogStack__dialog-enter-from,
+  .DialogStack .DialogStack__dialog.DialogStack__dialog-leave-to {
+    transform: none;
+    opacity: 0;
+  }
 }

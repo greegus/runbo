@@ -218,9 +218,9 @@ async function save(): Promise<void> {
 </script>
 
 <template>
-  <section class="mx-auto flex max-w-lg flex-col gap-4 p-4">
+  <section class="mx-auto flex max-w-lg flex-col gap-4 p-4 pb-16">
     <header>
-      <h1 class="text-2xl font-bold text-ink-900">Program</h1>
+      <h1 class="title-page">Program</h1>
       <p class="mt-1 text-sm text-ink-500">
         The workout text the app prescribes from, and the weights it has you on right now.
       </p>

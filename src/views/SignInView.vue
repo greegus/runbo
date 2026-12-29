@@ -65,7 +65,7 @@ const { submit: signOut, isSubmitting: isSigningOut } = useSubmitAction(() => au
 <template>
   <section class="mx-auto flex min-h-full max-w-lg flex-col justify-center gap-8 p-6">
     <header class="text-center">
-      <h1 class="text-3xl font-bold text-ink-900">runbo</h1>
+      <h1 class="title-hero">runbo</h1>
       <p class="mt-2 text-ink-500">Strength and cardio in one plan.</p>
     </header>
 
@@ -74,7 +74,8 @@ const { submit: signOut, isSubmitting: isSigningOut } = useSubmitAction(() => au
          action offered is trying a different account. -->
     <div v-if="authStore.status === 'notAllowlisted'" class="flex flex-col gap-4">
       <Notice tone="warning" :title="accessTitle">
-        Signed in as <span class="font-medium">{{ authStore.user?.email }}</span>. {{ accessDetail }}
+        Signed in as <span class="font-medium">{{ authStore.user?.email }}</span
+        >. {{ accessDetail }}
       </Notice>
 
       <Button

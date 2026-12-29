@@ -61,7 +61,7 @@ const percent = computed(() => Math.round((props.step / LAST_STEP) * 100))
         </div>
       </template>
 
-      <h1 class="mt-4 text-2xl font-bold text-ink-900">{{ title }}</h1>
+      <h1 class="title-section mt-4">{{ title }}</h1>
       <p v-if="description" class="mt-1 text-ink-500">{{ description }}</p>
     </header>
 
@@ -74,7 +74,7 @@ const percent = computed(() => Math.round((props.step / LAST_STEP) * 100))
          under the thumb without covering the last form field, and a fixed bar
          would be overlapped by the software keyboard instead of pushed by it. -->
     <footer
-      class="sticky bottom-0 border-t border-ink-200 bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+      class="bar-bottom sticky bottom-0 border-t border-ink-200 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     >
       <!-- Errors are announced here, next to the button that failed, rather
            than in a snackbar the user may have already dismissed. -->
@@ -118,7 +118,7 @@ const percent = computed(() => Math.round((props.step / LAST_STEP) * 100))
         <Button
           v-if="canSkip"
           label="Skip setup"
-          variant="text"
+          variant="outlined"
           color="secondary"
           class="min-h-[48px]"
           :disabled="busy"

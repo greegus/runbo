@@ -74,7 +74,7 @@ function requestDelete(): void {
 </script>
 
 <template>
-  <li class="rounded-xl border border-ink-200 bg-white">
+  <li class="rounded-xl bg-surface">
     <button
       type="button"
       class="flex w-full min-h-[56px] items-center gap-3 p-3 text-left"

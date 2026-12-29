@@ -8,8 +8,7 @@ import { WEEKDAY_LABELS } from '@/utils/date'
  * day read as the same control.
  */
 const props = defineProps<
-  | { multiple: true; modelValue: number[]; label: string }
-  | { multiple?: false; modelValue: number; label: string }
+  { multiple: true; modelValue: number[]; label: string } | { multiple?: false; modelValue: number; label: string }
 >()
 
 const emit = defineEmits<{
@@ -46,7 +45,7 @@ function pick(day: number): void {
       :key="day"
       type="button"
       class="flex min-h-[48px] items-center justify-center rounded-md border text-sm font-semibold"
-      :class="isOn(day) ? 'border-accent-600 bg-accent-600 text-white' : 'border-ink-200 bg-white text-ink-700'"
+      :class="isOn(day) ? 'border-primary bg-primary text-on-primary' : 'border-ink-200 bg-surface text-ink-700'"
       :role="multiple ? undefined : 'radio'"
       :aria-pressed="multiple ? isOn(day) : undefined"
       :aria-checked="multiple ? undefined : isOn(day)"

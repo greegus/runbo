@@ -3,13 +3,18 @@ import { v4 as uuid } from 'uuid'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
-import BodyweightQuickAdd from '@/components/BodyweightQuickAdd.vue'
+import catSticker from '@/assets/stickers/cat-peek.webp'
+import dogeSticker from '@/assets/stickers/doge-peek.webp'
+import escobarSticker from '@/assets/stickers/escobar-peek.webp'
+import forestSticker from '@/assets/stickers/forest-peek.webp'
+import BodyweightSheet from '@/components/BodyweightSheet.vue'
 import DiagnosticsList from '@/components/DiagnosticsList.vue'
 import ReadinessSheet from '@/components/ReadinessSheet.vue'
-import StatTile from '@/components/StatTile.vue'
+import SheetRow from '@/components/SheetRow.vue'
 import ComebackCard from '@/components/today/ComebackCard.vue'
 import ReplacePicker from '@/components/today/ReplacePicker.vue'
 import TodayCard from '@/components/today/TodayCard.vue'
+import { READINESS_CHECK } from '@/constants/features'
 import type { Diagnostic } from '@/liftoscript/diagnostics'
 import { strengthHeadline } from '@/session/strengthHeadline'
 import { buildStrengthPlan, draftFromPlan } from '@/session/strengthSession'
@@ -59,9 +64,17 @@ const model = computed(() =>
 const override = ref<TodayOverride | null>(null)
 
 const item = computed<PlannedItem | null>(() => (override.value ? override.value.item : (model.value?.item ?? null)))
-// Only the sentence about the athlete's own swap or pick: the week's first
-// placement line is about some other day and reads as noise on today's card.
-const explanation = computed(() => override.value?.explanation ?? null)
+
+/** The day's mascot, by what the day holds. Widths keep the four at one scale. */
+const STICKERS = {
+  sauna: { src: catSticker, width: 'w-[min(76vw,18.5rem)]' },
+  strength: { src: dogeSticker, width: 'w-[min(72vw,18rem)]' },
+  cardio: { src: forestSticker, width: 'w-[min(80vw,20rem)]' },
+  rest: { src: escobarSticker, width: 'w-[min(80vw,20rem)]' },
+}
+
+// A claimed sauna is recovery whatever else today holds, and has its own.
+const sticker = computed(() => STICKERS[model.value?.saunaClaimed ? 'sauna' : (item.value?.kind ?? 'rest')])
 
 /**
  * Derived from the EFFECTIVE item, not from the model: a swapped or replaced
@@ -90,6 +103,14 @@ const comebackError = ref<string | null>(null)
 
 const bodyweightBusy = ref(false)
 const bodyweightError = ref<string | null>(null)
+const bodyweightOpen = ref(false)
+const todayBodyweight = computed(() => bodyweightStore.entryOn(todayIso.value))
+const bodyweightLabel = computed(() => (todayBodyweight.value ? "Today's bodyweight" : 'Log bodyweight'))
+
+function openBodyweight(): void {
+  bodyweightError.value = null
+  bodyweightOpen.value = true
+}
 
 /**
  * The auth store binds the profile and the sessions, but not the weights — so
@@ -187,13 +208,6 @@ onUnmounted(() => {
   window.removeEventListener('focus', refreshToday)
 })
 
-const tonnage = computed(() => {
-  const rollup = model.value?.rollup
-  if (!rollup) return null
-
-  return { value: Math.round(rollup.tonnage.value), unit: rollup.tonnage.unit }
-})
-
 function routeFor(session: Session): 'strength-session' | 'cardio-session' {
   return session.kind === 'strength' ? 'strength-session' : 'cardio-session'
 }
@@ -222,7 +236,8 @@ function onStart(): void {
   startError.value = null
   planDiagnostics.value = []
   pendingItem.value = item.value
-  readinessOpen.value = true
+  if (READINESS_CHECK) readinessOpen.value = true
+  else void startSession()
 }
 
 async function onResume(session: Session): Promise<void> {
@@ -357,8 +372,11 @@ async function onBodyweight(payload: { date: string; weight: number }): Promise<
 </script>
 
 <template>
-  <section class="mx-auto flex max-w-lg flex-col gap-4 p-4">
-    <h1 class="text-2xl font-bold text-ink-900">Today</h1>
+  <!-- At least the scroller's height, so the sticker can sit at the foot of a
+       short page; a long one simply pushes it down below the content. No
+       bottom padding: the sticker meets the nav. -->
+  <section class="mx-auto flex min-h-full max-w-lg flex-col gap-4 px-6 pt-12">
+    <h1 class="title-page">Today</h1>
 
     <!-- The profile and the session snapshot both arrive asynchronously; a
          "rest day" flashed before they land would be a lie. -->
@@ -388,7 +406,6 @@ async function onBodyweight(payload: { date: string; weight: number }): Promise<
         :zones="profileStore.profile?.cardioTrack.zones"
         :active-session="model.activeSession"
         :done-session="model.doneSession"
-        :explanation="explanation"
         :sauna-suggested="model.saunaSuggested && override === null"
         :sauna-claimed="model.saunaClaimed"
         :busy="busy"
@@ -415,7 +432,7 @@ async function onBodyweight(payload: { date: string; weight: number }): Promise<
       <button
         v-if="override"
         type="button"
-        class="min-h-[48px] rounded-xl border border-ink-200 px-4 text-base font-medium text-ink-700"
+        class="min-h-[56px] rounded-xl border border-ink-300 px-4 text-base font-semibold text-ink-900"
         @click="undoOverride()"
       >
         Back to the planned day
@@ -427,47 +444,50 @@ async function onBodyweight(payload: { date: string; weight: number }): Promise<
         <DiagnosticsList :diagnostics="planDiagnostics" />
         <router-link
           :to="{ name: 'program' }"
-          class="min-h-[48px] rounded-xl border border-ink-300 px-4 py-3 text-center text-base font-semibold text-ink-700"
+          class="min-h-[56px] rounded-xl border border-ink-300 px-4 py-3 text-center text-base font-semibold text-ink-900"
         >
           Fix the program
         </router-link>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
-        <StatTile label="Streak" :value="model.streak" unit="sessions" icon="check" emphasis />
-        <StatTile
-          label="Strength"
-          :value="`${model.rollup.strength.done}/${model.rollup.strength.planned}`"
-          icon="dumbbell"
-          hint="done this week"
-        />
-        <StatTile
-          label="Cardio"
-          :value="model.rollup.cardio.doneMinutes"
-          unit="min"
-          icon="run"
-          :hint="`of ${model.rollup.cardio.plannedMinutes} min planned`"
-        />
-        <StatTile
-          v-if="tonnage"
-          label="Tonnage"
-          :value="tonnage.value"
-          :unit="tonnage.unit"
-          icon="weight"
-          hint="lifted this week"
-        />
-      </div>
+      <!-- One tap away rather than a form on the page: Today is for the
+           workout, the weigh-in is a side errand. Once logged, the row shows
+           the number and opens the same sheet to correct it. -->
+      <SheetRow v-if="profileStore.profile" icon="scale" :label="bodyweightLabel" @click="openBodyweight()">
+        <span v-if="todayBodyweight" class="text-base font-semibold tabular-nums text-ink-900">
+          {{ todayBodyweight.weight }} {{ profileStore.profile.settings.units }}
+        </span>
+      </SheetRow>
 
-      <BodyweightQuickAdd
-        v-if="profileStore.profile"
+      <BodyweightSheet
+        v-if="bodyweightOpen && profileStore.profile"
         :today-iso="todayIso"
         :unit="profileStore.profile.settings.units"
-        :entry="bodyweightStore.entryOn(todayIso)"
-        :entries="bodyweightStore.entries"
+        :entry="todayBodyweight"
         :busy="bodyweightBusy"
         :error="bodyweightError"
         @submit="onBodyweight($event)"
+        @close="bodyweightOpen = false"
       />
+
+      <!-- Decoration only, peeking in from the bottom left corner: the image
+           is the sticker's top-right part, so its cut edges sit flush
+           on the page's left edge (`-ml-6` undoes the padding) and on the
+           nav. In the flow rather than fixed, so it can never cover a button;
+           `mt-auto` drops it to the foot of a short page. -->
+      <!-- A new day's kind (a swap, a pick, a sauna) trades the mascot: the old
+           one slides back out to the left, then the new one slides in. -->
+      <Transition name="sticker" mode="out-in">
+        <img
+          :key="sticker.src"
+          :src="sticker.src"
+          alt=""
+          aria-hidden="true"
+          draggable="false"
+          class="pointer-events-none mt-auto -ml-6 self-start pt-6 select-none"
+          :class="sticker.width"
+        />
+      </Transition>
     </template>
 
     <ReadinessSheet
@@ -479,3 +499,35 @@ async function onBodyweight(payload: { date: string; weight: number }): Promise<
     />
   </section>
 </template>
+
+<style scoped>
+.sticker-enter-active {
+  transition:
+    transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 320ms ease-out;
+}
+
+.sticker-leave-active {
+  transition:
+    transform 220ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 220ms ease-in;
+}
+
+.sticker-enter-from,
+.sticker-leave-to {
+  opacity: 0;
+  transform: translateX(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker-enter-active,
+  .sticker-leave-active {
+    transition: opacity 150ms ease-out;
+  }
+
+  .sticker-enter-from,
+  .sticker-leave-to {
+    transform: none;
+  }
+}
+</style>

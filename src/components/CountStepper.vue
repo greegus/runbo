@@ -34,7 +34,7 @@ function step(delta: number): void {
   <!-- The buttons sit 4px inside the frame with corners of their own, so the
        hover tint and the focus ring read as a button, not as a slice of the
        frame. -->
-  <div class="flex h-12 shrink-0 items-stretch rounded-xl border border-ink-300 bg-white p-1">
+  <div class="flex h-12 shrink-0 items-stretch rounded-xl border border-ink-300 bg-surface p-1">
     <button
       type="button"
       class="flex w-10 items-center justify-center rounded-lg text-ink-700 focus-visible:outline-2 focus-visible:outline-accent-600 disabled:text-ink-300"

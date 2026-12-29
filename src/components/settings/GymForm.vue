@@ -249,12 +249,14 @@ watch(isValid, (value) => emit('update:valid', value), { immediate: true })
 
       <ul class="flex flex-col gap-3">
         <li v-for="(plate, index) in plates" :key="index" class="flex flex-col gap-1">
-          <!-- Sized to fit a 375px phone on one line with the weight field at
-               vuiii's default left padding: the gaps are 4px, the field drops
-               the right padding before its unit suffix and hides the browser's
-               spin arrows (they took 13px, and − / + sit right beside it), the
-               count is one framed stepper, and the remove button is 28px — rarely used, and a mis-tap there is undone by "Add a
-               plate size". -->
+          <!-- Sized to fit one line in a settings card on a 360px phone (296px
+               inside the card's padding; the row is 294): the gaps are 4px, the
+               weight field is 96px with a 12px left pad so "0.25" still fits,
+               drops the right padding before its unit suffix and hides the
+               browser's spin arrows (they took 13px, and − / + sit right beside
+               it), the swatch is 40px, the count is one framed stepper, and the
+               remove button is 28px — rarely used, and a mis-tap there is undone
+               by "Add a plate size". -->
           <div class="flex items-center gap-1">
             <Input
               :model-value="plate.weight"
@@ -265,7 +267,7 @@ watch(isValid, (value) => emit('update:valid', value), { immediate: true })
               min="0"
               size="large"
               :id="`plate-weight-${index}`"
-              class="min-h-[48px] w-28 shrink-0 text-lg [&_input]:pr-0! [&_input]:[appearance:textfield] [&_input::-webkit-inner-spin-button]:appearance-none"
+              class="min-h-[48px] w-24 shrink-0 text-lg [&_input]:pr-0! [&_input]:pl-3! [&_input]:[appearance:textfield] [&_input::-webkit-inner-spin-button]:appearance-none"
               :aria-label="`Plate weight in ${modelValue.units}`"
               :aria-describedby="rowError(index) ? `plate-error-${index}` : undefined"
               :invalid="rowError(index) !== null"
@@ -278,19 +280,24 @@ watch(isValid, (value) => emit('update:valid', value), { immediate: true })
               </template>
             </Input>
 
-            <!-- The colour the session will paint this plate in, as a swatch
-                 inside a square button like the count buttons beside it. After
-                 the weight: the size is what the row is about. -->
+            <!-- The colour the session will paint this plate in: a round swatch,
+                 like the plate itself, ringed in white so dark and pale colours
+                 both stand off the gradient. After the weight: the size is what
+                 the row is about. -->
             <button
               type="button"
-              class="ml-1 flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-ink-300 bg-white focus-visible:outline-2 focus-visible:outline-accent-600"
-              :class="colorRow === index ? 'border-accent-600' : ''"
+              class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-accent-600"
+              :class="colorRow === index ? 'bg-ink-100' : ''"
               :aria-expanded="colorRow === index"
               :aria-controls="`plate-colors-${index}`"
               :aria-label="`Colour of the ${plate.weight} ${modelValue.units} plates: ${COLOR_NAMES[rowColor(plate)]}`"
               @click="toggleColorRow(index)"
             >
-              <span class="size-6 shrink-0 rounded-md" :class="swatchClass(rowColor(plate))" aria-hidden="true" />
+              <span
+                class="size-8 shrink-0 rounded-full border-2 border-white"
+                :class="swatchClass(rowColor(plate))"
+                aria-hidden="true"
+              />
             </button>
 
             <CountStepper
@@ -321,7 +328,7 @@ watch(isValid, (value) => emit('update:valid', value), { immediate: true })
             :id="`plate-colors-${index}`"
             role="radiogroup"
             :aria-label="`Colour of the ${plate.weight} ${modelValue.units} plates`"
-            class="flex flex-wrap items-center gap-1 rounded-lg border border-ink-200 bg-ink-50 p-2"
+            class="flex flex-wrap items-center gap-1 rounded-lg bg-ink-50 p-2"
           >
             <button
               v-for="color in PLATE_COLORS_ALL"
@@ -331,11 +338,11 @@ watch(isValid, (value) => emit('update:valid', value), { immediate: true })
               :aria-checked="rowColor(plate) === color"
               :aria-label="COLOR_NAMES[color]"
               :title="COLOR_NAMES[color]"
-              class="flex size-10 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-accent-600"
+              class="flex size-10 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-accent-600"
               :class="rowColor(plate) === color ? 'ring-2 ring-accent-600' : ''"
               @click="setPlateColor(index, color)"
             >
-              <span class="size-7 rounded-md" :class="swatchClass(color)" aria-hidden="true" />
+              <span class="size-7 rounded-full border-2 border-white" :class="swatchClass(color)" aria-hidden="true" />
             </button>
           </div>
 
@@ -359,7 +366,7 @@ watch(isValid, (value) => emit('update:valid', value), { immediate: true })
 
     <!-- The proof that the inventory works. A user who mistypes a count sees it
          here as a weight they cannot load, long before a session prescribes it. -->
-    <section class="flex flex-col gap-3 rounded-lg border border-ink-200 bg-ink-50 p-4">
+    <section class="flex flex-col gap-3 rounded-lg bg-ink-50 p-4">
       <h2 class="font-semibold text-ink-900">Check your setup</h2>
 
       <p class="text-sm text-ink-500">

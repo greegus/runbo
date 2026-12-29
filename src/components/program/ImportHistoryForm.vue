@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { Button, Checkbox, FilePicker, Icon } from 'vuiii'
 
+import Notice from '@/components/Notice.vue'
 import {
   CORRUPT_HISTORY_MESSAGE,
   importLiftosaurHistory,
@@ -9,7 +10,6 @@ import {
   WRONG_EXPORT_MESSAGE,
   type ImportResult,
 } from '@/import/liftosaurHistory'
-import Notice from '@/components/Notice.vue'
 import { safeImportReason } from '@/onboarding/deriveCopy'
 
 const props = defineProps<{
@@ -204,8 +204,8 @@ watch(result, (value) => emit('result', value), { immediate: true })
         <Notice tone="success">
           <template v-if="report.imported === 0"> We read your file; it contained no finished workouts. </template>
           <template v-else>
-            We read <strong>{{ report.imported }}</strong> {{ report.imported === 1 ? 'workout' : 'workouts' }} from your
-            file.
+            We read <strong>{{ report.imported }}</strong> {{ report.imported === 1 ? 'workout' : 'workouts' }} from
+            your file.
           </template>
           <span v-if="unitsConverted" class="mt-1 block">
             Your export was in {{ report.sourceUnits }}; weights were converted to {{ units }}.

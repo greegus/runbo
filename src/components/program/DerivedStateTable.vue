@@ -213,7 +213,7 @@ watch(
           <h4 class="flex-1 text-base font-semibold text-ink-900">{{ row.lift }}</h4>
           <!-- The severity is spelled out, not encoded in a colour: this is read
                in a bright gym on a phone held at arm's length. -->
-          <span v-if="row.needsReview" class="rounded bg-accent-600 px-2 py-0.5 text-xs font-semibold text-white">
+          <span v-if="row.needsReview" class="rounded bg-primary px-2 py-0.5 text-xs font-semibold text-on-primary">
             Check this
           </span>
         </div>

@@ -66,7 +66,7 @@ function onSelect(diagnostic: Diagnostic): void {
              it, so the list still reads correctly without colour vision. -->
         <span
           class="shrink-0 rounded px-2 py-0.5 text-xs font-semibold uppercase"
-          :class="diagnostic.severity === 'error' ? 'bg-accent-600 text-white' : 'border border-ink-300 text-ink-700'"
+          :class="diagnostic.severity === 'error' ? 'bg-primary text-on-primary' : 'border border-ink-300 text-ink-700'"
         >
           {{ diagnostic.severity }}
         </span>

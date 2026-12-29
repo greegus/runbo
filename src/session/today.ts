@@ -68,6 +68,23 @@ export interface TodayOverride {
 }
 
 /**
+ * The week's tiles: the streak and the whole-week rollup. Shared by Today's
+ * model and the Progress screen, so the two can never read differently; the
+ * week is composed here unless the caller already has it.
+ */
+export function weekTiles(
+  profile: Profile,
+  sessions: Session[],
+  todayIso: string,
+  wholeWeek: WeekPlan['week'] = planWeek(profile, sessions, todayIso).week,
+): { streak: number; rollup: WeeklyRollup } {
+  return {
+    streak: currentStreak(profile, sessions, todayIso),
+    rollup: weeklyRollup(profile, sessions, startOfWeekMonday(todayIso), wholeWeek),
+  }
+}
+
+/**
  * Today, fully resolved.
  *
  * `planWeek` is called here rather than reading `resolveToday` alone because
@@ -111,8 +128,7 @@ export function buildToday(profile: Profile, sessions: Session[], todayIso: stri
     headline: resolution.item?.kind === 'strength' ? strengthHeadline(profile, resolution.item.programDay) : null,
     activeSession,
     doneSession,
-    streak: currentStreak(profile, sessions, todayIso),
-    rollup: weeklyRollup(profile, sessions, startOfWeekMonday(todayIso), wholeWeek),
+    ...weekTiles(profile, sessions, todayIso, wholeWeek),
     saunaClaimed,
     // The calendar's own grid, built from the two weeks composed above — so
     // Today and the calendar cannot disagree, and nothing is composed twice.

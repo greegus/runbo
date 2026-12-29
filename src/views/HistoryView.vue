@@ -200,13 +200,13 @@ async function remove(entry: HistoryEntry): Promise<void> {
 </script>
 
 <template>
-  <section class="mx-auto flex max-w-lg flex-col gap-4 p-4">
-    <h1 class="text-2xl font-bold text-ink-900">History</h1>
+  <section class="mx-auto flex max-w-lg flex-col gap-4 p-4 pb-16">
+    <h1 class="title-page">History</h1>
 
     <!-- Loading is not empty. -->
     <div v-if="!profile || !firstPageResolved" role="status" aria-busy="true" class="flex flex-col gap-3">
       <span class="sr-only">Loading your history…</span>
-      <div v-for="index in 3" :key="index" class="h-20 animate-pulse rounded-xl border border-ink-200 bg-ink-50" />
+      <div v-for="index in 3" :key="index" class="h-20 animate-pulse rounded-xl bg-ink-50" />
     </div>
 
     <template v-else>
@@ -226,7 +226,7 @@ async function remove(entry: HistoryEntry): Promise<void> {
            directly under the notice saying what was just deleted. -->
       <div
         v-else-if="groups.length === 0 && !sessionsStore.isLoadingHistory"
-        class="flex flex-col gap-3 rounded-xl border border-ink-200 bg-white p-4"
+        class="flex flex-col gap-3 rounded-xl bg-surface p-4"
       >
         <p class="text-ink-900">
           No finished sessions yet. Your first logged session shows up here, and you can delete the most recent one if

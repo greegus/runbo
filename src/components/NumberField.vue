@@ -79,6 +79,7 @@ const SIZE_CLASSES: Record<NonNullable<typeof props.size>, string> = {
         type="number"
         value-as-number
         :inputmode="inputmode"
+        autocomplete="off"
         :step="step"
         :min="min"
         :max="max"

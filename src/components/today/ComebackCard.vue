@@ -37,10 +37,7 @@ function dismiss(): void {
 </script>
 
 <template>
-  <section
-    class="flex flex-col gap-3 rounded-xl border border-accent-300 bg-accent-50 p-4"
-    aria-labelledby="comeback-title"
-  >
+  <section class="flex flex-col gap-3 rounded-xl bg-accent-50 p-4" aria-labelledby="comeback-title">
     <h2 id="comeback-title" class="text-lg font-bold text-ink-900">Ease back in?</h2>
 
     <ul class="flex list-none flex-col gap-1 text-sm text-ink-800">
@@ -55,18 +52,13 @@ function dismiss(): void {
     </ul>
 
     <div class="flex flex-col gap-2">
-      <button
-        type="button"
-        class="min-h-[48px] w-full rounded-xl bg-accent-600 px-4 text-base font-semibold text-white"
-        :aria-disabled="props.busy"
-        @click="accept()"
-      >
+      <button type="button" class="btn-primary w-full text-base" :aria-disabled="props.busy" @click="accept()">
         {{ props.busy ? 'Applying…' : 'Apply the comeback' }}
       </button>
 
       <button
         type="button"
-        class="min-h-[48px] w-full rounded-xl border border-ink-300 bg-white px-4 text-base font-semibold text-ink-700"
+        class="min-h-[56px] w-full rounded-xl border border-ink-300 px-4 text-base font-semibold text-ink-900"
         :aria-disabled="props.busy"
         @click="dismiss()"
       >

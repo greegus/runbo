@@ -241,7 +241,7 @@ watch(
 
       <!-- Read-only previews: a grey panel, so they do not pass for one more
            field to fill in. -->
-      <div v-if="hrPreview" class="rounded-lg border border-ink-200 bg-ink-50 p-4">
+      <div v-if="hrPreview" class="rounded-lg bg-ink-50 p-4">
         <h3 class="text-sm font-semibold text-ink-900">Your heart-rate zones</h3>
         <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <template v-for="zone in hrPreview" :key="zone.zone">
@@ -383,7 +383,7 @@ watch(
         />
       </div>
 
-      <div v-if="pacePreview(modality)" class="rounded-lg border border-ink-200 bg-ink-50 p-4">
+      <div v-if="pacePreview(modality)" class="rounded-lg bg-ink-50 p-4">
         <h3 class="text-sm font-semibold text-ink-900">Your {{ PACE_COPY[modality].title.toLowerCase() }} zones</h3>
         <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <template v-for="zone in pacePreview(modality)" :key="zone.zone">

@@ -155,25 +155,25 @@ watch(
 
 <template>
   <Teleport to="body">
-    <!-- A bottom sheet on a phone, where the thumb is; from \`sm\` up a
+    <!-- A bottom sheet on a phone, where the thumb is; from `sm` up a
          centred dialog, because a sheet glued to the bottom of a desktop
          window is a long way from where the eye is. -->
     <!-- One transition for the whole layer, with an explicit duration: the
-         backdrop and the panel animate as its children (see the styles), and
-         without it Vue would read no transition off the wrapper and drop the
-         layer before the panel had left. -->
-    <Transition name="readiness" :duration="220">
+         backdrop and the panel animate as its children (the `sheet`
+         transition in style.css), and without it Vue would read no transition
+         off the wrapper and drop the layer before the panel had left. -->
+    <Transition name="sheet" :duration="260">
       <div v-if="open" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-        <!-- The same scrim as vuiii's dialogs: their colour and the 4px blur
+        <!-- The same scrim as vuiii's dialogs: their colour and the 8px blur
            style.css gives them. Tapping it cancels, as X does. -->
         <div
-          class="readiness-backdrop absolute inset-0 bg-(--vuiii-dialog-backdropBgColor) backdrop-blur-[4px]"
+          class="sheet-backdrop absolute inset-0 bg-(--vuiii-dialog-backdropBgColor) backdrop-blur-sm"
           @click="cancel"
         />
 
         <div
           ref="panel"
-          class="readiness-panel relative flex max-h-[90vh] w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-t-2xl bg-white px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl focus:outline-none sm:rounded-2xl sm:pb-4"
+          class="sheet-panel on-brand sheet-brand relative flex max-h-[90vh] w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-t-3xl px-6 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] focus:outline-none sm:rounded-3xl sm:pb-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="readiness-title"
@@ -183,7 +183,7 @@ watch(
         >
           <header class="flex items-start justify-between gap-3">
             <div>
-              <h2 id="readiness-title" class="text-xl font-bold text-ink-900">How are you feeling?</h2>
+              <h2 id="readiness-title" class="title-dialog">How are you feeling?</h2>
               <p class="text-sm text-ink-500">Optional. It only changes the advice below, never your program.</p>
             </div>
 
@@ -259,18 +259,13 @@ watch(
           <Notice v-if="advice" tone="warning">{{ advice }}</Notice>
 
           <div class="flex flex-col gap-2">
-            <button
-              type="button"
-              class="min-h-[56px] rounded-xl bg-accent-600 px-4 text-base font-semibold text-white"
-              :aria-disabled="busy"
-              @click="submit"
-            >
+            <button type="button" class="btn-primary text-base" :aria-disabled="busy" @click="submit">
               {{ busy ? `${submitLabel}…` : submitLabel }}
             </button>
 
             <button
               type="button"
-              class="min-h-[48px] rounded-xl border border-ink-200 px-4 text-base font-semibold text-ink-700"
+              class="min-h-[48px] rounded-xl border border-ink-300 px-4 text-base font-semibold text-ink-900"
               :aria-disabled="busy"
               @click="skip"
             >
@@ -282,50 +277,3 @@ watch(
     </Transition>
   </Teleport>
 </template>
-
-<style scoped>
-/* A sheet slides up from the bottom edge on a phone; from `sm` up the centred
-   dialog fades and scales in, as vuiii's do. The scrim fades either way. */
-.readiness-enter-active .readiness-backdrop,
-.readiness-leave-active .readiness-backdrop {
-  transition: opacity 200ms ease-out;
-}
-
-.readiness-enter-active .readiness-panel,
-.readiness-leave-active .readiness-panel {
-  transition:
-    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 220ms ease-out;
-}
-
-.readiness-enter-from .readiness-backdrop,
-.readiness-leave-to .readiness-backdrop {
-  opacity: 0;
-}
-
-.readiness-enter-from .readiness-panel,
-.readiness-leave-to .readiness-panel {
-  transform: translateY(100%);
-}
-
-@media (min-width: 40rem) {
-  .readiness-enter-from .readiness-panel,
-  .readiness-leave-to .readiness-panel {
-    transform: scale(0.96);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .readiness-enter-active .readiness-panel,
-  .readiness-leave-active .readiness-panel {
-    transition: opacity 150ms ease-out;
-  }
-
-  .readiness-enter-from .readiness-panel,
-  .readiness-leave-to .readiness-panel {
-    transform: none;
-    opacity: 0;
-  }
-}
-</style>

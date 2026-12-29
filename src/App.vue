@@ -44,11 +44,11 @@ watch(
 </script>
 
 <template>
-  <div v-if="isBooting" class="flex h-full items-center justify-center p-4">
+  <div v-if="isBooting" class="on-brand flex h-full items-center justify-center p-4">
     <p class="text-ink-500" role="status">Loading…</p>
   </div>
 
-  <div v-else class="flex h-full flex-col">
+  <div v-else class="on-brand flex h-full flex-col">
     <!-- `relative` makes the scroller the containing block of anything absolute
          with no positioned parent of its own (`sr-only` text, vuiii's hidden
          checkbox inputs). Otherwise they sit on the page below the fold, make

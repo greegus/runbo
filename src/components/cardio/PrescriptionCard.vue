@@ -46,7 +46,7 @@ const stats = computed(() => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-3" :class="{ 'rounded-lg border border-ink-200 bg-white p-4': !bare }">
+  <section class="flex flex-col gap-3" :class="{ 'rounded-lg bg-surface p-4': !bare }">
     <header v-if="!bare" class="flex items-center gap-3">
       <Icon :name="MODALITY_ICONS[prescription.modality]" size="large" class="shrink-0 text-accent-600" />
       <div class="min-w-0">

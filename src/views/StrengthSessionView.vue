@@ -10,6 +10,7 @@ import RestTimer from '@/components/RestTimer.vue'
 import SessionHeader from '@/components/SessionHeader.vue'
 import ProjectionSheet from '@/components/strength/ProjectionSheet.vue'
 import TierBlock from '@/components/strength/TierBlock.vue'
+import { READINESS_CHECK } from '@/constants/features'
 import { deleteSession, loadSession, saveSession } from '@/services/sessionsService'
 import type { LiftProjection } from '@/session/projection'
 import { loggedCount } from '@/session/setCycle'
@@ -29,6 +30,7 @@ import type { ReadinessInput } from '@/training/readiness'
 import { detectNewRecords, type NewRecord } from '@/training/stats'
 import type { Session, WeightValue } from '@/types'
 import { playRestAlert, primeRestAlert } from '@/utils/restAlert'
+import { useWakeLock } from '@/utils/wakeLock'
 
 /**
  * The strength session screen.
@@ -289,7 +291,8 @@ function hydrate(doc: Session): void {
 
   // The sheet is offered once per screen, and never on a session that already
   // carries answers or is already history.
-  if (doc.status === 'active' && !doc.readiness && !readinessHandled.value) readinessOpen.value = true
+  if (READINESS_CHECK && doc.status === 'active' && !doc.readiness && !readinessHandled.value)
+    readinessOpen.value = true
   if (doc.status === 'done') records.value = detectNewRecords(sessionsStore.weekSessions, doc)
 }
 
@@ -534,6 +537,10 @@ watch(
 
 onMounted(() => document.addEventListener('visibilitychange', onVisibilityChange))
 
+// Between sets the phone lies on the bench; letting it dim would freeze the
+// rest timer and swallow its chime. Only while the session is being logged.
+useWakeLock(() => session.value?.status === 'active' && !isDone.value)
+
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onVisibilityChange)
   clearRestLinger()
@@ -603,7 +610,7 @@ onBeforeRouteLeave(() => {
             <li
               v-for="(line, index) in summarySession.progressionSummary"
               :key="index"
-              class="rounded-xl border border-ink-200 bg-white p-3 text-ink-900"
+              class="rounded-xl bg-surface p-3 text-ink-900"
             >
               {{ line }}
             </li>
@@ -651,7 +658,7 @@ onBeforeRouteLeave(() => {
              first and last tab still rest a gutter away from the screen edge.
              `scroll-px-4` keeps a tab brought into view off the edge too. -->
         <!-- No border of its own: TabsNav draws the line under the strip. -->
-        <div class="sticky top-0 z-10 mt-4 bg-white">
+        <div class="bar-top sticky top-0 z-10 mt-4">
           <TabsNav
             v-model="selectedTab"
             :tabs="tabs"
@@ -695,7 +702,7 @@ onBeforeRouteLeave(() => {
             <Button
               label="Abandon session"
               prefix-icon="trash"
-              variant="text"
+              variant="outlined"
               color="secondary"
               :disabled="busy"
               :aria-disabled="busy"
@@ -709,7 +716,7 @@ onBeforeRouteLeave(() => {
            without covering the last set row, and a fixed bar would be hidden by
            the software keyboard instead of pushed by it. -->
       <footer
-        class="sticky bottom-0 border-t border-ink-200 bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+        class="bar-bottom sticky bottom-0 border-t border-ink-200 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       >
         <!-- The timer lives in the sticky bar, not in the scrolling list: by the
              second exercise the top of the page is far off screen, and a card

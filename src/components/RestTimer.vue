@@ -148,7 +148,7 @@ onBeforeUnmount(stop)
   <div
     v-if="running"
     class="flex items-center gap-4 rounded-xl border px-4 py-3"
-    :class="finished ? 'border-accent-600 bg-accent-600 text-white' : 'border-ink-200 bg-white text-ink-900'"
+    :class="finished ? 'border-primary bg-primary text-on-primary' : 'border-transparent bg-surface text-ink-900'"
   >
     <div class="relative shrink-0">
       <svg class="RestTimer__ring" viewBox="0 0 120 120" width="72" height="72" aria-hidden="true">
@@ -158,7 +158,7 @@ onBeforeUnmount(stop)
           :r="RADIUS"
           fill="none"
           stroke-width="8"
-          :class="finished ? 'stroke-white/40' : 'stroke-ink-200'"
+          :class="finished ? 'stroke-on-primary/30' : 'stroke-ink-200'"
         />
         <circle
           class="RestTimer__progress"
@@ -168,7 +168,7 @@ onBeforeUnmount(stop)
           fill="none"
           stroke-width="8"
           stroke-linecap="round"
-          :class="finished ? 'stroke-white' : 'stroke-accent-600'"
+          :class="finished ? 'stroke-on-primary' : 'stroke-accent-600'"
           :stroke-dasharray="CIRCUMFERENCE"
           :stroke-dashoffset="dashOffset"
           transform="rotate(-90 60 60)"
@@ -177,7 +177,7 @@ onBeforeUnmount(stop)
     </div>
 
     <div class="min-w-0 flex-1">
-      <p v-if="label" class="truncate text-sm font-medium" :class="finished ? 'text-white' : 'text-ink-500'">
+      <p v-if="label" class="truncate text-sm font-medium" :class="finished ? 'text-on-primary' : 'text-ink-500'">
         {{ label }}
       </p>
 
@@ -204,7 +204,7 @@ onBeforeUnmount(stop)
       <button
         type="button"
         class="min-h-[48px] rounded-lg px-4 text-sm font-semibold"
-        :class="finished ? 'bg-white text-accent-700' : 'border border-ink-200 text-ink-700'"
+        :class="finished ? 'bg-on-primary text-primary' : 'border border-ink-200 text-ink-700'"
         @click="skip"
       >
         {{ finished ? 'Done' : 'Skip' }}

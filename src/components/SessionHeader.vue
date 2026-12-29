@@ -27,13 +27,20 @@ const emit = defineEmits<{ close: [] }>()
       aria-hidden="true"
     />
     <div class="min-w-0 flex-1">
-      <h1 class="text-2xl font-bold text-ink-900">{{ title }}</h1>
+      <div class="relative">
+        <h1 class="title-section">{{ title }}</h1>
+        <!-- A stamp across the foot of the title, not a line of its own: the
+             paper black on purpose, since the brand scope turns ink white. -->
+        <span
+          v-if="done"
+          class="absolute bottom-0 left-0 flex translate-y-1/3 rotate-6 items-center gap-1 rounded-md bg-(--paper-ink-900) px-2 py-0.5 text-sm font-bold tracking-wide text-white uppercase shadow-lg"
+        >
+          <Icon name="check" aria-hidden="true" />
+          Logged
+        </span>
+      </div>
       <p v-if="subtitle" class="text-base leading-snug font-medium tabular-nums text-ink-700">{{ subtitle }}</p>
     </div>
-    <span v-if="done" class="flex shrink-0 items-center gap-1 pt-1.5 text-sm font-semibold text-success-700">
-      <Icon name="check" aria-hidden="true" />
-      Logged
-    </span>
     <!-- The way out mid-session: the bottom nav is hidden on session screens.
          `self-start` because vuiii centres its buttons with align-self, which
          beats the header's items-start. -->

@@ -19,8 +19,11 @@ const props = withDefaults(
     settings: Profile['settings']
     /** One line, no achievable note — for a dense list such as the warmup ramp. */
     compact?: boolean
+    /** Sits on a filled primary row (a logged set): the note takes the row's
+        type instead of the accent, which on the brand is the row's own white. */
+    onPrimary?: boolean
   }>(),
-  { compact: false },
+  { compact: false, onPrimary: false },
 )
 
 // `value === 0` means the caller has not collected a weight yet — an empty bar
@@ -54,6 +57,8 @@ const achievable = computed(() => format(load.value.achievable))
       <PlateStack :load="load" :settings="settings" :compact="compact" />
     </span>
 
-    <span v-if="!load.exact && !compact" class="font-medium text-accent-700">closest: {{ achievable }}</span>
+    <span v-if="!load.exact && !compact" class="font-medium" :class="onPrimary ? '' : 'text-accent-700'"
+      >closest: {{ achievable }}</span
+    >
   </span>
 </template>

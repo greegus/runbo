@@ -22,7 +22,7 @@ function isActive(to: string): boolean {
 <template>
   <!-- Bottom bar: thumb-reachable, and the safe-area padding keeps the tap
        targets clear of the iOS home indicator. -->
-  <nav class="shrink-0 border-t border-ink-200 bg-white pb-[env(safe-area-inset-bottom)]" aria-label="Main">
+  <nav class="shrink-0 bg-brand-bottom border-t border-ink-200 pb-[env(safe-area-inset-bottom)]" aria-label="Main">
     <ul class="mx-auto flex max-w-lg">
       <li v-for="item in items" :key="item.to" class="flex-1">
         <RouterLink

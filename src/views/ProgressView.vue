@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
-import { Button, Card, FormGroup, Select } from 'vuiii'
+import { Button, Card, Select } from 'vuiii'
 
 import { bodyweightChartInput, cardioChartInput, liftChartInput, shortDate } from '@/charts/adapters'
 import { buildBarChart } from '@/charts/barChart'
@@ -10,6 +10,7 @@ import LineChart from '@/components/charts/LineChart.vue'
 import MultisportUsage from '@/components/MultisportUsage.vue'
 import Notice from '@/components/Notice.vue'
 import StatTile from '@/components/StatTile.vue'
+import { weekTiles } from '@/session/today'
 import { useBodyweightStore } from '@/stores/bodyweight'
 import { useProfileStore } from '@/stores/profile'
 import { useSessionsStore } from '@/stores/sessions'
@@ -46,6 +47,19 @@ const CARDIO_WEEKS = 12
 const READINESS_MIN_SESSIONS = 5
 
 const loadError = ref<string | null>(null)
+
+/** The week's tiles: the same helper Today's model uses, one week composed. */
+const week = computed(() => {
+  const current = profileStore.profile
+  return current ? weekTiles(current, sessionsStore.weekSessions, todayIso.value) : null
+})
+
+const tonnage = computed(() => {
+  const rollup = week.value?.rollup
+  if (!rollup) return null
+
+  return { value: Math.round(rollup.tonnage.value), unit: rollup.tonnage.unit }
+})
 
 /**
  * The bodyweight listener's third state, held here because the store exposes
@@ -194,8 +208,34 @@ function tonnageValue(value: { value: number } | null): string {
 </script>
 
 <template>
-  <section class="mx-auto flex max-w-lg flex-col gap-4 p-4">
-    <h1 class="text-2xl font-bold">Progress</h1>
+  <section class="mx-auto flex max-w-lg flex-col gap-4 p-4 pb-16">
+    <h1 class="title-page">Progress</h1>
+
+    <!-- This week at a glance, opening the screen before the long views. -->
+    <div v-if="week" class="grid grid-cols-2 gap-3">
+      <StatTile label="Streak" :value="week.streak" unit="sessions" icon="check" emphasis />
+      <StatTile
+        label="Strength"
+        :value="`${week.rollup.strength.done}/${week.rollup.strength.planned}`"
+        icon="dumbbell"
+        hint="done this week"
+      />
+      <StatTile
+        label="Cardio"
+        :value="week.rollup.cardio.doneMinutes"
+        unit="min"
+        icon="run"
+        :hint="`of ${week.rollup.cardio.plannedMinutes} min planned`"
+      />
+      <StatTile
+        v-if="tonnage"
+        label="Tonnage"
+        :value="tonnage.value"
+        :unit="tonnage.unit"
+        icon="weight"
+        hint="lifted this week"
+      />
+    </div>
 
     <!-- A failure is not a slow load: the skeleton stands down and the athlete
          gets something to press. -->
@@ -251,19 +291,17 @@ function tonnageValue(value: { value: number } | null): string {
         <Notice v-if="!hasLiftData">No lifts logged yet.</Notice>
 
         <template v-else>
-          <FormGroup label="Lift">
-            <template #default="{ id }">
-              <Select
-                :id="id"
-                v-model="selectedLift"
-                :options="catalogue"
-                option-label="label"
-                option-value="key"
-                size="large"
-                class="min-h-[48px]"
-              />
-            </template>
-          </FormGroup>
+          <!-- The section heading already says "Lifts"; a visible "Lift" label
+               above the picker only repeated it. Screen readers still get one. -->
+          <Select
+            v-model="selectedLift"
+            :options="catalogue"
+            option-label="label"
+            option-value="key"
+            size="large"
+            class="min-h-[48px]"
+            aria-label="Lift"
+          />
 
           <LineChart
             chart-id="lift"
